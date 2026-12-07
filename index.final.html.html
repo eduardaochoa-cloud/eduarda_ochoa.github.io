@@ -1,0 +1,1001 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Terrenos en Azuay y Cuenca, ¿Cuál comprar?</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/osmtogeojson@3.0.0-beta.5/osmtogeojson.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+:root{--v1:#082f49;--v2:#075985;--v3:#0284c7;--v4:#bae6fd;--v5:#f0f9ff}
+*{box-sizing:border-box;margin:0;font-family:Segoe UI,Arial,sans-serif}
+body{display:flex;height:100vh;color:var(--v1);background:var(--v5)}
+#map{flex:1;background:#e0f2fe}
+#side{flex:0 0 50%;width:50%;min-width:0;overflow:auto;background:var(--v5);display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));align-content:start;gap:14px;padding:0 16px 20px;box-shadow:-6px 0 24px #07598533;z-index:2}
+#side>.hero,#side>p{grid-column:1/-1}
+#side>div[style*="position:relative"]{min-width:0}
+.hero{margin:0 -16px;padding:20px 20px 16px;background:#fff;color:var(--v1);border-bottom:1px solid #e0f2fe;animation:up .5s both}
+.hero h1{font-size:20px;font-weight:700;color:#0c4a6e;letter-spacing:-.01em}.hero p{font-size:12.5px;color:#4b7a98;margin-top:4px}.hero p+p{color:#0c4a6e}#side>.hero{padding-right:230px}@media(max-width:800px){#side>.hero{padding-right:20px;padding-top:56px}}
+.card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 4px 14px #0284c71f;animation:up .5s both}
+.card:nth-child(2){animation-delay:.05s}.card:nth-child(3){animation-delay:.12s}.card:nth-child(4){animation-delay:.19s}.card:nth-child(5){animation-delay:.26s}.card:nth-child(6){animation-delay:.33s}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+h2{font-size:12px;letter-spacing:.06em;color:var(--v3);margin-bottom:8px}
+.k{display:grid;grid-template-columns:1fr 1fr;gap:8px}.k div{background:linear-gradient(135deg,#f0f9ff,#e0f2fe);border-radius:12px;padding:10px;transition:.2s}.k div:hover{transform:translateY(-3px);box-shadow:0 6px 14px #0284c733}
+.k b{display:block;font-size:19px;color:var(--v2)}small,.n{font-size:11.5px;color:#4b7a98}
+table{width:100%;border-collapse:collapse;font-size:12.5px}td,th{padding:6px 4px;text-align:right;border-bottom:1px solid #e0f2fe}td:first-child,th:first-child{text-align:left}th{color:var(--v3)}
+tr.r{cursor:pointer;transition:.15s}tr.r:hover{background:#f0f9ff;transform:translateX(3px)}
+.bar{height:7px;border-radius:5px;background:#e0f2fe;margin-top:4px;overflow:hidden}.bar i{display:block;height:100%;width:0;border-radius:5px;background:linear-gradient(90deg,#7dd3fc,#38bdf8,#0284c7);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.tag{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:700;margin:2px 3px 2px 0;background:#e0f2fe;color:var(--v2)}
+.tag.g{background:#d1fae5;color:#065f46}.tag.y{background:#fef3c7;color:#92400e}.tag.r{background:#fee2e2;color:#991b1b}
+.best{background:linear-gradient(90deg,#f0f9ff,#e0f2fe);border-left:4px solid #06b6d4;padding:10px;border-radius:10px;font-size:13px;line-height:1.7}
+.steps{font-size:12.5px;line-height:1.8}.steps b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--v3);color:#fff;font-size:11px;margin-right:6px}
+.lectura{background:#f0f9ff;border-radius:12px;padding:10px;font-size:12.5px;line-height:1.6;border:1px dashed var(--v4)}
+button{border:0;background:var(--v3);color:#fff;padding:7px 14px;border-radius:20px;cursor:pointer;font-weight:600;align-self:flex-start;margin-top:12px;transition:.2s}button:hover{background:var(--v2);transform:scale(1.05)}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.fg label{font-size:11.5px;font-weight:600;display:flex;flex-direction:column;gap:3px}.fg input{padding:6px 8px;border:1px solid var(--v4);border-radius:10px;font-size:12.5px;color:var(--v1);width:100%}.fk label{display:block;font-size:12.5px;margin:5px 0;cursor:pointer}.fk input{accent-color:var(--v3);margin-right:6px}
+.wr{margin:6px 0}.wr label{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600}.wr label b{color:var(--v3)}.wr input{width:100%;accent-color:var(--v3);cursor:pointer}
+a.tag{text-decoration:none}a.tag:hover{background:#0284c7;color:#fff}
+.c{height:170px}.d3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}.d3 div{height:112px;position:relative}.d3 div{min-width:0}.d3 canvas{max-width:100%}.d3 small{display:block;margin-top:4px;font-weight:600;color:#075985}.dc{height:200px}
+#fr{position:absolute;z-index:998;top:14px;left:56px;right:16px;pointer-events:none;display:flex}#fr div{background:#fffffff2;color:#0c4a6e;padding:9px 16px;border-radius:12px;border:1px solid #e0f2fe;font-size:15px;font-weight:700;box-shadow:0 2px 10px #0c4a6e26}#fr small{display:block;color:#4b7a98;font-weight:500;font-size:11.5px;margin-top:1px}#ld{position:absolute;z-index:999;top:12px;left:56px;background:#fffffff2;color:#075985;border:1px solid #e0f2fe;padding:7px 14px;border-radius:12px;font-size:12.5px;box-shadow:0 2px 10px #0c4a6e26;max-width:70%}
+.zlow .leaflet-tooltip.zn:not(.zh){display:none}
+path.leaflet-interactive{transition:fill .3s,stroke-width .2s,fill-opacity .2s}
+.leaflet-tooltip.zn{background:#fffffff0;color:var(--v1);border:0;border-radius:10px;padding:2px 8px;font:700 11px/1.25 Segoe UI,Arial;text-align:center;box-shadow:0 3px 10px #07598555}
+.leaflet-tooltip.zn:before{display:none}
+.leaflet-tooltip.lb{background:none;border:0;box-shadow:none;color:#075985;font:600 10.5px Segoe UI,Arial}.leaflet-tooltip.lb:before{display:none}
+.lg{background:#fffffff2;padding:10px 14px;border-radius:14px;box-shadow:0 4px 14px #07598544;font-size:11.5px;color:var(--v1)}
+.lg i{display:block;height:10px;width:170px;border-radius:6px;margin:5px 0 3px;background:linear-gradient(90deg,hsl(200,85%,84%),hsl(200,85%,32%))}
+@media(max-width:800px){body{flex-direction:column}#side{width:100%;height:55vh}}
+
+/* ===== Pestaña nueva: Dispersión y correlación (no modifica la página principal) ===== */
+#cxtabs{position:fixed;top:10px;right:14px;z-index:4100;display:flex;gap:2px;background:#fffffff2;border-radius:30px;padding:3px;box-shadow:0 4px 14px #07598555}
+#cxtabs button{margin:0;padding:6px 12px;font-size:12px;background:transparent;color:var(--v2);border-radius:30px;align-self:auto;transform:none}
+#cxtabs button:hover{background:#e0f2fe;color:var(--v2);transform:none}
+#cxtabs button.on,#cxtabs button.on:hover{background:var(--v3);color:#fff}
+@media(max-width:800px){#cxtabs{top:auto;bottom:10px;right:10px}}
+#cx{display:none;position:fixed;inset:0;z-index:4000;overflow:auto;background:var(--v5)}
+#cx.on{display:block}
+#cx .hero{margin:0;padding:22px 24px 18px;padding-right:240px}
+#cx .hero p{max-width:760px}
+.cxwrap{max-width:1250px;margin:0 auto;padding:16px;display:grid;gap:14px;align-items:start;grid-template-columns:minmax(0,1.55fr) minmax(310px,1fr);grid-template-areas:"a c" "b c" "d c"}
+.cxA{grid-area:a}.cxB{grid-area:b}.cxC{grid-area:c;position:sticky;top:12px}.cxD{grid-area:d;display:grid;gap:14px}
+@media(max-width:900px){.cxwrap{grid-template-columns:minmax(0,1fr);grid-template-areas:"a" "b" "c" "d"}.cxC{position:static}#cx .hero{padding-right:24px}}
+#cx input[type=range]{width:100%;accent-color:var(--v3);cursor:pointer;margin:2px 0 8px}
+#cx input[type=number]{padding:5px 8px;border:1px solid var(--v4);border-radius:10px;font-size:12.5px;color:var(--v1);width:125px}
+.cxv{background:#f0f9ff;border-radius:12px;padding:10px 12px;margin-top:10px}
+.cxvt{font-weight:700;font-size:13px;margin-bottom:4px}
+.cxrow{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600}
+.cxrow label{width:58px}
+.cxbtn{display:flex;flex-wrap:wrap;gap:8px}
+.cxbtn button{margin-top:12px;font-size:12px;padding:6px 12px}
+.cxbtn button.alt{background:#e0f2fe;color:var(--v2)}.cxbtn button.alt:hover{background:#bae6fd;color:var(--v1)}
+.cxtg{display:flex;flex-wrap:wrap;gap:4px 16px;margin:6px 0 10px}
+.cxtg label{font-size:12.5px;cursor:pointer}.cxtg input{accent-color:var(--v3);margin-right:5px}
+.cxchart{height:420px;position:relative}
+.cxmodels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}.cxmodelcard{background:#fff;border:1px solid #bae6fd;border-radius:14px;padding:12px;min-width:0}.cxmodelcard h3{font-size:14px;color:#075985;margin:0 0 6px}.cxmodelchart{height:220px;position:relative}.cxmodelnote{font-size:11px;color:#5b7083;margin-top:5px}@media(max-width:650px){.cxmodels{grid-template-columns:1fr}}
+.cxsurf{height:290px}.cxsurf canvas{display:block;width:100%;height:100%}
+.cxgauge{position:relative;height:12px;border-radius:8px;margin:22px 4px 4px;background:linear-gradient(90deg,#fca5a5,#e5e7eb 50%,#86efac)}
+.cxgauge i{position:absolute;top:-6px;width:6px;height:24px;margin-left:-3px;border-radius:4px;background:var(--v1);box-shadow:0 0 0 2px #fff;transition:left .35s}
+.cxgauge u{position:absolute;top:-21px;transform:translateX(-50%);font-size:11px;font-weight:700;text-decoration:none;color:var(--v1);white-space:nowrap;transition:left .35s}
+.cxgl{display:flex;justify-content:space-between;font-size:10.5px;color:#4b7a98;margin-bottom:6px}
+.cxs{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed var(--v4);font-size:12.5px;line-height:1.65}
+.cxs:last-child{border-bottom:0}
+.cxs>b{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--v3);color:#fff;font-size:11.5px;margin-top:2px}
+.cxm{font-family:Consolas,Menlo,monospace;background:#f0f9ff;border-radius:8px;padding:2px 7px;display:inline-block;margin:2px 0;font-size:12px}
+.cxcode{font-family:Consolas,Menlo,monospace;background:#082f49;color:#e0f2fe;border-radius:10px;padding:8px 12px;font-size:12px;line-height:1.7}
+.cxp{color:#047857;font-weight:700}.cxn{color:#b91c1c;font-weight:700}
+.cxgd{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.cxgd div{background:#f0f9ff;border-radius:12px;padding:10px;font-size:12.5px;line-height:1.55;border:1px dashed var(--v4)}
+.cxgd b{display:block;color:var(--v2);margin-bottom:3px}
+
+/* ===================== CARÁTULA + MENÚ + PROMPT + CONCLUSIONES (nuevo) ===================== */
+/* Barra de pestañas compacta: solo la activa muestra su nombre; aparece fuera de la carátula */
+#cxtabs{display:none;z-index:4100}
+body.nav-on #cxtabs{display:flex}
+#cxtabs button{white-space:nowrap;padding:6px 11px;font-size:13px}
+#cxtabs button .lb{display:none;margin-left:5px;font-size:12px}
+#cxtabs button.on .lb{display:inline}
+@media(min-width:801px){#side>.hero{padding-right:330px}#cx .hero{padding-right:330px}}
+
+/* ---------- Carátula ---------- */
+#cover{display:none;position:fixed;inset:0;z-index:5000;overflow:auto;color:#fff;
+ background:radial-gradient(1100px 650px at 8% -8%,#0ea5e9 0%,transparent 58%),radial-gradient(900px 600px at 100% 8%,#22d3ee66 0%,transparent 55%),radial-gradient(800px 500px at 60% 120%,#0284c7 0%,transparent 60%),linear-gradient(160deg,#021b2f 0%,#06375a 45%,#075985 100%)}
+#cover.on{display:block}
+#cover:before{content:"";position:absolute;inset:0;pointer-events:none;
+ background-image:linear-gradient(#ffffff0f 1px,transparent 1px),linear-gradient(90deg,#ffffff0f 1px,transparent 1px);background-size:46px 46px;
+ -webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 25%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 30%,#000 25%,transparent 75%)}
+.cvb{position:absolute;border-radius:50%;filter:blur(8px);pointer-events:none;animation:flo 9s ease-in-out infinite}
+.cvb.a{width:320px;height:320px;left:-90px;top:30%;background:radial-gradient(circle at 30% 30%,#38bdf855,transparent 70%)}
+.cvb.b{width:420px;height:420px;right:-120px;top:48%;background:radial-gradient(circle at 40% 40%,#22d3ee44,transparent 70%);animation-delay:-3s}
+.cvb.c{width:200px;height:200px;left:48%;top:8%;background:radial-gradient(circle at 50% 50%,#7dd3fc33,transparent 70%);animation-delay:-6s}
+@keyframes flo{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(18px,-26px) scale(1.07)}}
+.cvwave{position:absolute;left:0;right:0;bottom:0;width:100%;height:220px;pointer-events:none;opacity:.9}
+.cvwave path{fill:none;stroke:#7dd3fc;stroke-width:1.2}
+.cvw{position:relative;z-index:2;max-width:1120px;margin:0 auto;padding:46px 26px 56px}
+.cvchip{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border-radius:30px;background:#ffffff1c;border:1px solid #ffffff3d;font-size:12.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#e0f2fe;backdrop-filter:blur(6px);animation:up .6s both}
+.cvt{font-size:clamp(32px,5.4vw,62px);line-height:1.05;font-weight:800;letter-spacing:-.025em;margin:20px 0 6px;max-width:900px;
+ background:linear-gradient(100deg,#fff 10%,#bae6fd 45%,#67e8f9 80%);-webkit-background-clip:text;background-clip:text;color:transparent;animation:up .7s .08s both}
+.cvline{height:5px;width:130px;border-radius:5px;margin:18px 0 22px;background:linear-gradient(90deg,#38bdf8,#22d3ee,#fff);background-size:200% 100%;animation:up .7s .16s both,shim 3.5s linear infinite}
+@keyframes shim{to{background-position:-200% 0}}
+.cvby{display:flex;flex-wrap:wrap;gap:12px;animation:up .7s .22s both}
+.cvby div{background:#ffffff14;border:1px solid #ffffff33;border-radius:16px;padding:10px 18px;backdrop-filter:blur(6px)}
+.cvby small{display:block;color:#7dd3fc;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700}
+.cvby b{font-size:17px;color:#fff;font-weight:700}
+.cvsum{margin-top:26px;max-width:820px;font-size:15.5px;line-height:1.75;color:#e0f2fe;background:linear-gradient(135deg,#ffffff1a,#ffffff0a);border-left:4px solid #22d3ee;border-radius:0 16px 16px 0;padding:16px 20px;animation:up .7s .3s both}
+.cvsum h2{color:#67e8f9;font-size:12px;letter-spacing:.1em;margin-bottom:6px}
+.cvst{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px;animation:up .7s .38s both}
+.cvst div{min-width:120px;background:#021b2f66;border:1px solid #ffffff2b;border-radius:14px;padding:10px 16px}
+.cvst b{display:block;font-size:26px;font-weight:800;color:#67e8f9;line-height:1.1}
+.cvst small{color:#bae6fd;font-size:11.5px}
+.cvmh{margin:40px 0 14px;font-size:13px;letter-spacing:.12em;font-weight:800;color:#bae6fd;text-transform:uppercase;display:flex;align-items:center;gap:12px;animation:up .7s .45s both}
+.cvmh:after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#7dd3fc88,transparent)}
+.cvm{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:16px}
+.cvc{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;flex-direction:column;gap:8px;padding:20px 20px 18px;border-radius:20px;color:#fff;
+ background:linear-gradient(160deg,#ffffff24,#ffffff0d);border:1px solid #ffffff3a;backdrop-filter:blur(8px);overflow:hidden;
+ transition:transform .25s,box-shadow .25s,border-color .25s;animation:up .7s both}
+.cvc:nth-child(1){animation-delay:.5s}.cvc:nth-child(2){animation-delay:.58s}.cvc:nth-child(3){animation-delay:.66s}.cvc:nth-child(4){animation-delay:.74s}
+.cvc:before{content:"";position:absolute;left:0;top:0;right:0;height:4px;background:var(--g)}
+.cvc:after{content:"";position:absolute;right:-40px;bottom:-40px;width:130px;height:130px;border-radius:50%;background:var(--g);opacity:.22;transition:.35s}
+.cvc:hover,.cvc:focus-visible{transform:translateY(-7px);border-color:#bae6fd;box-shadow:0 16px 36px #0284c755}
+.cvc:hover:after{transform:scale(1.5);opacity:.35}
+.cvc .no{font-size:11px;font-weight:800;letter-spacing:.14em;color:#7dd3fc}
+.cvc .ic{font-size:34px;line-height:1}
+.cvc h3{font-size:18px;font-weight:700;letter-spacing:-.01em}
+.cvc p{font-size:13px;line-height:1.55;color:#d3eefc;position:relative;z-index:1}
+.cvc .go{margin-top:auto;padding-top:6px;font-size:12.5px;font-weight:700;color:#67e8f9;position:relative;z-index:1}
+.cvc .go i{display:inline-block;font-style:normal;transition:transform .25s}.cvc:hover .go i{transform:translateX(6px)}
+.cvf{margin-top:34px;font-size:12px;color:#93c5e8;animation:up .7s .85s both}
+@media(max-width:600px){.cvw{padding:30px 18px 48px}.cvsum{font-size:14.5px}}
+
+/* ---------- Encabezado de las pestañas nuevas ---------- */
+.pg{display:none;position:fixed;inset:0;z-index:4000;overflow:auto;background:var(--v5)}
+.pg.on{display:block}
+.pgh{position:relative;overflow:hidden;color:#fff;padding:26px 26px 24px;padding-right:330px;background:linear-gradient(120deg,#082f49 0%,#075985 55%,#0284c7 100%)}
+.pgh:before{content:"";position:absolute;right:-60px;top:-90px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,#22d3ee66,transparent 70%)}
+.pgh:after{content:"";position:absolute;left:38%;bottom:-120px;width:360px;height:260px;border-radius:50%;background:radial-gradient(circle,#38bdf844,transparent 70%)}
+.pgh>*{position:relative;z-index:1}
+.pgh h1{font-size:clamp(21px,2.6vw,30px);font-weight:800;letter-spacing:-.015em}
+.pgh p{margin-top:6px;max-width:760px;font-size:13.5px;line-height:1.6;color:#d3eefc}
+.pgh .tag{background:#ffffff22;color:#e0f2fe;border:1px solid #ffffff3a;margin-top:10px}
+@media(max-width:900px){.pgh{padding-right:26px}}
+.pgwrap{max-width:1180px;margin:0 auto;padding:18px 16px 40px;display:grid;gap:16px}
+
+/* ---------- Pestaña Prompt ---------- */
+.pbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pbar button{margin-top:0}
+.pbar button.alt{background:#e0f2fe;color:var(--v2)}.pbar button.alt:hover{background:#bae6fd;color:var(--v1)}
+.pbar .ok{font-size:12.5px;font-weight:700;color:#047857;opacity:0;transition:opacity .25s}.pbar .ok.on{opacity:1}
+.pbar small{margin-left:auto}
+#promptTa{width:100%;height:62vh;min-height:380px;resize:vertical;border:0;border-radius:14px;padding:18px 20px;margin-top:12px;
+ background:linear-gradient(180deg,#06293f,#082f49);color:#e0f2fe;font:13px/1.75 Consolas,Menlo,monospace;box-shadow:inset 0 2px 14px #0007;outline:none}
+#promptTa:focus{box-shadow:inset 0 2px 14px #0007,0 0 0 3px #38bdf877}
+#promptTa::selection{background:#0284c7;color:#fff}
+.ptips{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+.ptips div{background:#f0f9ff;border:1px dashed var(--v4);border-radius:12px;padding:10px 12px;font-size:12.5px;line-height:1.55}
+.ptips b{display:block;color:var(--v2);margin-bottom:2px}
+
+/* ---------- Pestaña Conclusiones ---------- */
+.cvtop{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.cvtop div{background:#fff;border-radius:16px;padding:12px 14px;box-shadow:0 4px 14px #0284c71f;border-top:4px solid var(--c,#0284c7)}
+.cvtop b{display:block;font-size:21px;color:var(--v2);line-height:1.2}.cvtop small{font-size:11.5px}
+.cvgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}
+@media(max-width:420px){.cvgrid{grid-template-columns:minmax(0,1fr)}}
+.cvk{background:#fff;border-radius:18px;padding:16px;box-shadow:0 4px 16px #0284c726;border-top:5px solid var(--c,#0284c7);animation:up .5s both;min-width:0}
+.cvkh{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.cvko{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:14px;font-size:22px;background:linear-gradient(135deg,var(--c,#0284c7),#e0f2fe)}
+.cvk h3{font-size:15.5px;color:#0c4a6e;line-height:1.25}.cvk .cvkh small{display:block;margin-top:1px}
+.cvr{display:grid;grid-template-columns:104px 1fr 58px;gap:8px;align-items:center;font-size:12px;margin:5px 0}
+.cvr span:first-child{font-weight:600;color:#0c4a6e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cvr em{font-style:normal;text-align:right;font-weight:700;color:var(--v2)}
+.cvbr{height:9px;border-radius:6px;background:#e0f2fe;overflow:hidden}
+.cvbr i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#7dd3fc,#0284c7)}
+.cvr.best .cvbr i{background:linear-gradient(90deg,#22d3ee,#0369a1)}
+.cvread{margin-top:10px;background:linear-gradient(135deg,#f0f9ff,#e0f2fe);border-left:4px solid var(--c,#0284c7);border-radius:0 12px 12px 0;padding:10px 12px;font-size:12.8px;line-height:1.65;color:#0c4a6e}
+.cvread b.l{display:block;font-size:11px;letter-spacing:.08em;color:var(--v3);margin-bottom:2px}
+.cvmini{display:flex;flex-wrap:wrap;gap:8px;margin:2px 0 4px}
+.cvmini div{flex:1;min-width:92px;background:#f0f9ff;border-radius:12px;padding:8px 10px}
+.cvmini b{display:block;font-size:17px;color:var(--v2)}.cvmini small{font-size:11px}
+.cvg{position:relative;overflow:hidden;color:#fff;border-radius:22px;padding:24px 26px;background:linear-gradient(135deg,#021b2f 0%,#075985 60%,#0284c7 100%);box-shadow:0 10px 30px #07598566}
+.cvg:before{content:"";position:absolute;right:-70px;top:-70px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,#22d3ee55,transparent 70%)}
+.cvg>*{position:relative}
+.cvg h2{color:#67e8f9;font-size:12.5px;letter-spacing:.12em;margin-bottom:6px}
+.cvg h3{font-size:22px;font-weight:800;letter-spacing:-.01em;margin-bottom:10px;color:#fff}
+.cvg p{font-size:14px;line-height:1.75;color:#e0f2fe;margin:8px 0}
+.cvg ul{margin:10px 0 4px 18px;font-size:13.5px;line-height:1.8;color:#e0f2fe}.cvg li b{color:#fff}
+.cvgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-top:14px}
+.cvgs div{background:#ffffff17;border:1px solid #ffffff2e;border-radius:14px;padding:12px 14px;font-size:13px;line-height:1.55;color:#e0f2fe}
+.cvgs b{display:block;color:#67e8f9;font-size:12px;letter-spacing:.06em;margin-bottom:3px}
+.cvtb{overflow-x:auto}.cvtb table td,.cvtb table th{white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.cvb,.cvline{animation:none}.cvc,.cvchip,.cvt,.cvby,.cvsum,.cvst,.cvmh,.cvf,.cvk{animation:none}}
+
+/* Selector de sectores sobre el mapa */
+.sect{background:#fffffff2;border-radius:14px;padding:10px;box-shadow:0 4px 14px #07598555;font-size:12px;min-width:176px;max-height:72vh;overflow:auto;margin:12px 12px 0 0!important}
+.sect b{display:block;color:#0c4a6e;font-size:13px}.sect small{display:block;color:#4b7a98;margin-bottom:6px}
+.sb{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:7px;width:100%;padding:5px 8px;border-radius:9px;cursor:pointer;color:#0c4a6e;font:600 12px Segoe UI,Arial,sans-serif;transition:.15s}
+.sb i{width:11px;height:11px;border-radius:50%;border:1px solid #0369a1;flex:none}
+.sb em{margin-left:auto;padding-left:10px;font-style:normal;font-weight:500;color:#4b7a98}
+.sb:hover{background:#e0f2fe}.sb.on{background:#0284c7;color:#fff}.sb.on em{color:#e0f2fe}.sb.on i{border-color:#fff}
+.sb.all{color:#0284c7;margin-top:5px;border-top:1px dashed #bae6fd;border-radius:0 0 9px 9px}
+
+/* Mapa un poco más oscuro (solo con fondo satelital) */
+#map.sat-on .leaflet-tile-pane{filter:brightness(.76) saturate(1.12) contrast(1.06)}
+/* Iconos SVG */
+.ico{width:18px;height:18px;vertical-align:-4px;flex:none}
+#cxtabs button .ico{width:19px;height:19px;vertical-align:-5px}
+.cvc .ic .ico{width:38px;height:38px;color:#67e8f9;vertical-align:baseline}
+.pgh h1 .ico{width:28px;height:28px;margin-right:8px;vertical-align:-5px;color:#67e8f9}
+
+</style></head><body>
+<div style="flex:1;min-width:0;position:relative;display:flex"><div id="fr"><div>Terrenos en Azuay y Cuenca, ¿Cuál comprar?<small>Toca una zona y descubre si es barata, estable y con servicios</small></div></div><div id="ld" style="top:78px">Cargando límites desde OpenStreetMap…</div><div id="map"></div></div>
+<aside id="side"></aside>
+<script>
+/* ===== Datos: [zona, metraje, valor, urbano, servicios, alcantarillado, plano] ===== */
+const N=["El Batán","El Valle","Ricaurte","San Joaquín","Santa Isabel","Tarqui","Turi"];
+const D=[[0,1305.0,650000,1,1,1,1],[0,985.0,270000,1,0,0,1],[2,1640.0,2620400,0,1,1,1],[0,318.0,470000,1,1,1,1],[0,150.0,195000,1,1,1,1],[0,283.0,350000,1,1,1,1],[0,985.0,1000000,1,0,1,1],[0,2940.0,2940000,1,1,1,1],[0,700.0,685000,1,1,1,1],[0,396.0,380000,1,1,1,1],[0,152.0,143000,1,1,1,1],[0,147.0,135000,1,1,1,1],[0,294.0,230000,1,1,1,1],[0,210.0,161000,1,0,0,1],[0,246.0,179000,1,1,1,1],[0,404.0,225000,1,1,1,0],[3,570.0,295000,1,1,1,1],[0,570.0,295000,1,0,1,1],[2,430.0,185000,1,1,1,1],[2,340.74,140000,1,1,1,1],[3,706.0,285000,0,1,1,1],[3,453.0,180000,1,1,1,0],[3,350.0,130000,1,1,1,1],[6,1800.0,640000,0,1,0,1],[3,406.0,128000,0,1,1,1],[6,1749.0,310000,0,0,0,0],[2,1300.0,390000,0,1,1,1],[0,432.0,125000,1,1,1,1],[2,253.0,73000,1,1,1,1],[2,2301.0,655000,0,1,1,1],[3,1000.0,280000,0,1,1,1],[3,1436.0,398500,0,1,1,1],[2,2532.0,700000,0,1,0,1],[3,28000.0,7700000,0,1,1,1],[6,598.94,164000,0,0,0,1],[3,650.0,169000,0,0,1,1],[6,293.0,75000,0,0,0,0],[1,950.0,238000,0,1,1,1],[3,2900.0,680000,0,1,1,1],[3,671.0,148000,0,1,1,1],[3,1452.0,320000,0,1,1,1],[3,602.0,128000,0,1,1,0],[6,766.0,160000,0,1,1,1],[2,733.0,150000,0,1,1,1],[2,2200.0,450000,0,0,0,0],[2,240.0,49000,0,1,1,1],[3,4495.0,900000,1,1,1,1],[0,4495.0,900000,1,1,1,1],[2,1601.0,320000,0,1,0,1],[0,2468.0,475000,0,0,0,1],[0,968.0,185000,1,1,1,1],[2,710.0,135000,0,1,1,1],[2,357.0,67500,1,1,1,1],[2,941.0,175000,0,1,1,1],[2,941.0,175000,1,1,1,1],[3,1000.0,180000,0,0,0,1],[3,975.0,175000,0,1,1,1],[5,674.0,119000,0,1,1,1],[2,2774.3,411500,0,0,0,0],[3,1000.0,168000,0,1,1,0],[3,980.0,160000,0,1,1,0],[6,2812.0,450000,0,1,0,0],[3,1661.0,260000,0,1,1,1],[2,5724.0,890000,0,0,0,0],[6,246.25,38000,0,1,0,1],[3,1306.0,198000,0,1,1,0],[2,7743.0,1160000,0,1,1,1],[2,1500.0,220000,0,0,0,0],[3,28000.0,4100000,0,1,1,1],[3,1250.0,181250,0,1,1,1],[3,1015.0,147175,0,1,1,0],[3,1000.0,145000,0,1,1,1],[3,1050.0,152250,0,1,1,0],[3,835.0,121075,0,1,1,0],[2,7743.0,1100000,0,1,1,1],[2,1600.0,225000,0,1,1,1],[3,1100.0,140000,0,1,1,0],[6,224.0,28500,0,1,0,0],[3,2000.0,250000,0,0,0,1],[1,496.0,62000,0,1,1,0],[1,625.0,78000,0,1,1,1],[2,1400.0,174000,0,0,0,0],[1,644.0,79990,0,1,0,0],[5,1600.0,192000,0,1,0,0],[6,1600.0,192000,0,0,1,0],[2,669.0,74000,0,1,0,1],[6,769.88,84000,0,1,1,1],[1,676.0,67000,0,0,0,0],[6,5600.0,550000,1,0,0,0],[4,207.0,20265,0,1,1,0],[1,520.0,48500,0,1,1,0],[5,1000.0,90000,0,1,1,1],[1,1980.0,178200,0,1,1,1],[1,2000.0,175000,0,1,1,0],[5,160.0,13500,0,1,1,0],[6,240.0,20000,1,0,0,1],[6,240.0,20000,0,1,0,0],[4,1597.0,130000,0,1,0,1],[1,983.23,79900,0,1,0,0],[1,983.32,79900,0,0,0,0],[1,560.0,45000,0,1,1,0],[1,1370.0,110000,0,1,1,1],[6,375.0,30000,0,0,0,0],[1,1320.0,105000,0,0,1,1],[5,1333.0,105000,0,1,1,0],[1,3098.0,240000,0,1,1,1],[6,670.0,52000,0,1,0,0],[1,1560.0,120000,0,0,0,0],[4,345.0,26483,0,1,1,1],[1,2870.0,220000,0,0,1,0],[4,213.0,16036,0,1,1,0],[4,345.0,25939,0,1,1,1],[4,361.0,27097,0,1,1,1],[4,454.0,34056,0,1,1,1],[5,1000.0,75000,0,1,1,1],[4,336.0,25200,0,1,1,0],[1,4300.0,320000,0,1,1,0],[2,1600.0,118000,0,0,0,1],[1,1980.0,157000,0,1,1,0],[5,1333.0,95000,0,1,1,0],[1,1700.0,120000,0,0,0,1],[1,1553.09,105000,0,1,1,0],[5,1200.0,78000,0,1,1,0],[4,315.0,20265,0,1,1,0],[1,2307.54,148000,0,1,1,0],[5,1000.0,63900,0,1,0,0],[1,8800.0,530000,0,1,1,1],[4,1969.0,118146,0,0,0,1],[3,710.3,42378,0,1,1,1],[3,1592.0,92520,0,1,0,0],[6,6920.0,400000,0,1,0,0],[3,2400.0,138000,0,1,0,0],[3,2100.0,120000,0,1,1,0],[3,1740.0,97000,0,0,0,0],[1,6501.21,360000,0,1,1,1],[3,765.0,42000,0,1,1,1],[5,1431.0,78000,0,1,1,1],[5,3226.0,175000,0,1,1,1],[2,2536.0,135000,0,0,0,1],[5,3000.0,150000,0,0,1,0],[6,5000.0,250000,0,1,0,1],[4,5000.0,250000,0,1,0,1],[5,3485.0,169000,0,1,1,1],[4,3009.0,144990,0,1,0,1],[4,958.0,45000,0,1,0,1],[2,1929.0,90000,0,0,0,0],[1,215.0,9900,0,1,1,0],[1,1047.0,48000,0,1,1,0],[4,1060.0,47697,0,1,0,1],[5,1841.0,82000,0,1,1,0],[4,1766.0,76000,0,1,0,1],[6,462.0,20000,1,1,1,1],[1,1608.33,67000,0,1,1,0],[1,1608.0,67000,0,1,1,1],[1,1381.0,53000,0,1,1,1],[4,1247.0,47000,0,1,1,0],[5,2256.0,82000,0,1,1,1],[1,1685.0,60770,0,1,1,0],[2,4700.0,168000,0,1,1,0],[2,3231.0,115000,0,0,0,0],[5,18000.0,630000,0,1,1,1],[5,9500.0,330000,0,1,1,1],[5,10000.0,330000,0,1,1,1],[2,9000.0,290000,0,1,1,0],[2,9500.0,290000,0,1,1,1],[5,5454.0,165000,0,1,0,0],[4,1956.0,58960,0,1,0,0],[4,1956.0,58860,0,0,0,1],[4,2500.0,75000,0,1,1,0],[4,2522.0,75664,0,1,1,1],[5,1860.0,55000,0,1,1,0],[3,1800.0,52000,1,1,1,1],[6,1500.0,42000,0,1,1,1],[5,6428.0,152675,0,1,1,1],[4,6660.0,150000,0,0,0,0],[4,1230.4,25000,0,0,0,0],[6,1900.0,35000,0,0,0,0],[4,5000.0,90000,0,0,0,1],[4,5000.0,90000,0,0,0,1],[4,2758.0,48000,0,1,0,0],[4,3517.0,59789,0,1,0,0],[4,4005.0,56070,0,1,1,1],[5,26000.0,350000,0,1,1,1],[5,20000.0,250000,0,1,1,0],[4,9691.0,115000,0,0,0,0],[4,4200.0,48500,0,1,0,0],[4,4200.0,48500,0,1,1,0],[5,4243.0,45000,0,1,0,0],[5,21000.0,220000,0,1,1,1],[5,80000.0,800000,0,1,1,0],[5,13333.0,117000,0,1,1,1],[1,17946.0,89000,0,0,0,0],[5,9000.0,35000,0,1,1,1],[5,9000.0,35000,0,1,1,1],[5,82000.0,269000,0,1,1,0]];
+const R=D.map(r=>({p:r[0],m:r[1],v:r[2],u:r[3],s:r[4],a:r[5],f:r[6],x:r[2]/r[1]}));
+const sum=a=>a.reduce((s,x)=>s+x,0),mean=a=>sum(a)/a.length;
+const q=(a,p)=>{const s=[...a].sort((x,y)=>x-y),i=(s.length-1)*p,l=Math.floor(i);return s[l]+(s[Math.ceil(i)]-s[l])*(i-l)};
+function st(a){const n=a.length;if(!n)return{n:0,mu:NaN,md:NaN,sd:NaN,va:NaN,cv:NaN,mn:NaN,mx:NaN,q1:NaN,q3:NaN,iqr:NaN,sk:NaN};
+ const mu=mean(a),ss=sum(a.map(x=>(x-mu)**2)),sd=n>1?Math.sqrt(ss/(n-1)):0,q1=q(a,.25),q3=q(a,.75);
+ return{n,mu,md:q(a,.5),sd,va:sd*sd,cv:mu?sd/mu*100:0,mn:Math.min(...a),mx:Math.max(...a),q1,q3,iqr:q3-q1,sk:ss?(sum(a.map(x=>(x-mu)**3))/n)/Math.pow(ss/n,1.5):0}}
+const F={pmin:'',pmax:'',mmin:'',plano:false,serv:false,alc:false,urb:false};
+let RF=R,G=[],S=[],ALL=st([]),act=[],np=[],nc=[],mn=0,mx=0,byMd=[];
+const f=(x,d=2)=>x.toLocaleString('es-EC',{maximumFractionDigits:d,minimumFractionDigits:d}),$=x=>'$'+f(x);
+const pc=(a,k)=>100*sum(a.map(r=>r[k]))/a.length;
+const nm=v=>{const a=Math.min(...v),b=Math.max(...v),d=b-a;return v.map(x=>d?(x-a)/d:.5)};
+function filtrar(){const v=x=>x===''||isNaN(x)?null:+x,a=v(F.pmin),b=v(F.pmax),c=v(F.mmin);
+ return R.filter(r=>(a===null||r.x>=a)&&(b===null||r.x<=b)&&(c===null||r.m>=c)&&(!F.plano||r.f)&&(!F.serv||r.s)&&(!F.alc||r.a)&&(!F.urb||r.u))}
+function compute(){RF=filtrar();G=N.map((_,i)=>RF.filter(r=>r.p===i));S=G.map(g=>st(g.map(r=>r.x)));ALL=st(RF.map(r=>r.x));
+ act=N.map((_,i)=>i).filter(i=>G[i].length);
+ const z=fn=>{const a=nm(act.map(fn)),o=N.map(()=>NaN);act.forEach((i,k)=>o[i]=a[k]);return o};
+ np=z(i=>S[i].md);nc=z(i=>S[i].cv);
+ mn=act.length?Math.min(...act.map(i=>S[i].md)):0;mx=act.length?Math.max(...act.map(i=>S[i].md)):0;
+ byMd=[...act].sort((a,b)=>S[a].md-S[b].md)}
+// puntaje: 40% precio bajo + 25% servicios + 20% plano + 15% baja dispersión
+const WD={p:40,s:25,f:20,c:15},W={...WD},sc=[];let best=0;
+function recalc(){const t=W.p+W.s+W.f+W.c||1;N.forEach((_,i)=>{sc[i]=G[i].length?100*(W.p/t*(1-np[i])+W.s/t*pc(G[i],'s')/100+W.f/t*pc(G[i],'f')/100+W.c/t*(1-nc[i])):NaN});best=act.reduce((b,i)=>b<0||sc[i]>sc[b]?i:b,-1)}
+compute();recalc();
+const color=i=>S[i].n?`hsl(200,85%,${84-52*(S[i].md-mn)/((mx-mn)||1)}%)`:'#d4d4d8';   // claro = barata, oscuro = cara
+const veredicto=i=>{const[p]=precio(i),[e]=estab(i);return(i===best?'🏆 La mejor opción según tus datos: ':'')+(p==='Económica'?(e==='Estable'?'ideal si buscas ahorrar con precios estables.':'barata, pero compara bien: los precios varían bastante.'):p==='Cara'?'zona premium: pagas más por m², revisa si lo vale.':'precio intermedio: buen equilibrio si priorizas servicios.')};
+const rank=i=>byMd.indexOf(i);
+const precio=i=>{const n=byMd.length,k=Math.round(n*2/7),r=rank(i);return r<k?['Económica','g']:r>n-1-k?['Cara','r']:['Precio medio','y']};
+const estab=i=>S[i].n<3?['Pocos datos','y']:S[i].cv<50?['Estable','g']:S[i].cv<100?['Variable','y']:['Muy variable','r'];
+
+/* ===== Nombres del mapa ↔ base de datos ===== */
+const norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^(canton|parroquia)\s+/,'').trim();
+const KEYS=N.map(norm),ALIAS={valle:'el valle',batan:'el batan'};
+const idx=n=>KEYS.indexOf(ALIAS[norm(n)]||norm(n));
+
+/* ===== Mapa ===== */
+const map=L.map('map').setView([-2.95,-79.0],9);
+const BASES={'Calles':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles © Esri — © OpenStreetMap contributors',maxZoom:19}),
+ 'OpenStreetMap':L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}),
+ 'Relieve':L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{attribution:'© OpenTopoMap (CC-BY-SA) · © OpenStreetMap',maxZoom:17}),
+ 'Satélite':L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles © Esri',maxZoom:19})};
+map.createPane('lbl');map.getPane('lbl').style.zIndex=450;map.getPane('lbl').style.pointerEvents='none';
+const LBL=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{pane:'lbl',attribution:'Nombres © Esri',maxZoom:19});
+let sat=true;const tiles=BASES['Satélite'].addTo(map);LBL.addTo(map);map.getContainer().classList.add('sat-on');
+L.control.layers(BASES,{'Nombres de lugares':LBL},{position:'bottomright'}).addTo(map);
+map.on('baselayerchange',e=>{sat=e.name==='Satélite';map.getContainer().classList.toggle('sat-on',sat);if(sat){LBL.addTo(map)}else{map.removeLayer(LBL)}Object.entries(paths).forEach(([k,l])=>l.setStyle(style(+k)))});
+let sel=null,paths={},MISS='',home=null;
+const TINT=['#d6ecfa','#c9e6f8','#e3f2fc','#bfe0f5','#d0e9f9'],tint=s=>TINT[[...s].reduce((a,c)=>a+c.charCodeAt(0),0)%5];
+const style=(i,base)=>{const on=sel===i&&i>=0;return i>=0?{color:on?(sat?'#ffffff':'#082f49'):(sat?'#e0f2fe':'#0369a1'),weight:on?3.5:(sat?2:1.6),opacity:1,fillOpacity:on?(sat?.6:.62):(sat?.42:.5),fillColor:color(i),lineJoin:'round',lineCap:'round'}:{color:sat?'#bae6fd':'#38bdf8',weight:1,opacity:.8,fillOpacity:sat?.03:.06,fillColor:base,lineJoin:'round',lineCap:'round'}};
+const lg=L.control({position:'bottomleft'});
+lg.onAdd=()=>{const d=L.DomUtil.create('div','lg');d.innerHTML=`<b>Valor mediano por m²</b><i></i><span id="lgmn" style="float:left">${$(mn)} · más barata</span><span id="lgmx" style="float:right">${$(mx)} · más cara</span><div style="clear:both;margin-top:4px;color:#4b7a98">Zonas grises: sin datos o sin terrenos con tus filtros</div>`;return d};lg.addTo(map);
+const scx=L.control({position:'topright'});
+scx.onAdd=()=>{const d=L.DomUtil.create('div','sect');d.id='sectBox';L.DomEvent.disableClickPropagation(d);L.DomEvent.disableScrollPropagation(d);return d};scx.addTo(map);
+function renderSect(){const d=document.getElementById('sectBox');if(!d)return;
+ d.innerHTML='<b>📍 Sectores</b><small>Toca uno para verlo</small>'+N.map((n,i)=>{const ok=S[i]&&S[i].n;return `<button type="button" class="sb${sel===i?' on':''}" onclick="pick(${i})"><i style="background:${ok?color(i):'#d4d4d8'}"></i>${n}<em>${ok?$(S[i].md)+'/m²':'sin datos'}</em></button>`}).join('')+(sel!==null?'<button type="button" class="sb all" onclick="pick(null)">↩ Ver todos</button>':'')}
+renderSect();
+/* ===== Límites reales (CONALI/INEC, simplificados): cantones de Azuay y parroquias de Cuenca ===== */
+const GEO={"type":"FeatureCollection","features":[{"type":"Feature","properties":{"name":"Cuenca","admin_level":6},"geometry":{"type":"Polygon","coordinates":[[[-79.3598,-3.0318],[-79.3535,-3.0444],[-79.3502,-3.0444],[-79.3405,-3.0394],[-79.3324,-3.0453],[-79.3299,-3.0536],[-79.3208,-3.0618],[-79.3038,-3.0666],[-79.2921,-3.0716],[-79.2763,-3.0718],[-79.2697,-3.0625],[-79.2635,-3.0582],[-79.2592,-3.0536],[-79.2522,-3.0503],[-79.2481,-3.0521],[-79.2356,-3.0626],[-79.2279,-3.0653],[-79.2128,-3.065],[-79.2118,-3.0707],[-79.2045,-3.0771],[-79.2033,-3.0809],[-79.196,-3.0826],[-79.183,-3.0919],[-79.1719,-3.1033],[-79.1528,-3.1114],[-79.1434,-3.117],[-79.1378,-3.1138],[-79.125,-3.1099],[-79.1063,-3.1076],[-79.0989,-3.1118],[-79.0964,-3.119],[-79.0889,-3.1291],[-79.0834,-3.1387],[-79.0764,-3.1395],[-79.0623,-3.1343],[-79.0593,-3.1347],[-79.0556,-3.1528],[-79.0463,-3.1556],[-79.0413,-3.1626],[-79.041,-3.1676],[-79.0342,-3.17],[-79.029,-3.1758],[-79.0275,-3.1718],[-79.018,-3.1681],[-79.0062,-3.156],[-79.0077,-3.1472],[-79.0014,-3.1467],[-79.0032,-3.1427],[-79.0001,-3.1387],[-78.9952,-3.137],[-78.9909,-3.1317],[-78.9868,-3.1341],[-78.9763,-3.1302],[-78.9625,-3.1189],[-78.9535,-3.1132],[-78.9415,-3.0961],[-78.9364,-3.094],[-78.9245,-3.0842],[-78.9239,-3.0805],[-78.9164,-3.0757],[-78.9041,-3.0722],[-78.8961,-3.0623],[-78.8966,-3.0556],[-78.8901,-3.0465],[-78.8775,-3.0382],[-78.8765,-3.0354],[-78.8818,-3.027],[-78.8803,-3.0196],[-78.8761,-3.0133],[-78.8798,-3.008],[-78.8876,-3.005],[-78.8858,-3.0019],[-78.8678,-3.0026],[-78.8667,-2.9985],[-78.8602,-2.9946],[-78.8677,-2.9901],[-78.8796,-2.9783],[-78.8876,-2.9776],[-78.8978,-2.9701],[-78.9028,-2.9612],[-78.9121,-2.9572],[-78.9162,-2.9437],[-78.9077,-2.9299],[-78.9092,-2.9242],[-78.9006,-2.9124],[-78.8933,-2.8968],[-78.8916,-2.8902],[-78.8863,-2.8791],[-78.882,-2.8773],[-78.8765,-2.8707],[-78.8703,-2.8709],[-78.8565,-2.8683],[-78.8519,-2.8615],[-78.8482,-2.8525],[-78.8534,-2.852],[-78.8588,-2.8471],[-78.861,-2.841],[-78.8703,-2.8408],[-78.8735,-2.8381],[-78.8808,-2.8289],[-78.8838,-2.8349],[-78.8913,-2.8348],[-78.9004,-2.8368],[-78.9161,-2.8354],[-78.9282,-2.8315],[-78.9413,-2.8309],[-78.9443,-2.8293],[-78.948,-2.8196],[-78.9473,-2.7971],[-78.9477,-2.786],[-78.947,-2.7811],[-78.9505,-2.7774],[-78.9533,-2.7686],[-78.9623,-2.762],[-78.9734,-2.7491],[-78.9816,-2.7467],[-78.9874,-2.7493],[-78.9936,-2.7491],[-78.9949,-2.7441],[-78.9891,-2.7366],[-78.9914,-2.7332],[-78.9906,-2.7268],[-79.0047,-2.7246],[-79.007,-2.7164],[-79.0215,-2.6885],[-79.0322,-2.6826],[-79.0357,-2.6781],[-79.0398,-2.6788],[-79.0461,-2.6841],[-79.0588,-2.6905],[-79.0673,-2.6908],[-79.0742,-2.6953],[-79.0799,-2.7081],[-79.0757,-2.7168],[-79.0739,-2.7293],[-79.0779,-2.7303],[-79.0876,-2.7272],[-79.1024,-2.7216],[-79.1132,-2.72],[-79.1155,-2.7169],[-79.13,-2.7145],[-79.1438,-2.7147],[-79.1438,-2.725],[-79.1461,-2.732],[-79.1524,-2.7339],[-79.1632,-2.7305],[-79.1686,-2.7266],[-79.1732,-2.7192],[-79.1784,-2.7194],[-79.186,-2.7154],[-79.1905,-2.721],[-79.2033,-2.7194],[-79.2073,-2.7226],[-79.2148,-2.7227],[-79.2208,-2.7129],[-79.2253,-2.7105],[-79.2316,-2.7],[-79.2326,-2.6928],[-79.2386,-2.6855],[-79.2399,-2.6785],[-79.2434,-2.6758],[-79.2421,-2.67],[-79.2422,-2.6508],[-79.2437,-2.6429],[-79.2467,-2.6395],[-79.2492,-2.6289],[-79.2454,-2.6142],[-79.2482,-2.6045],[-79.2509,-2.5842],[-79.256,-2.5783],[-79.2552,-2.5738],[-79.272,-2.5635],[-79.2802,-2.5653],[-79.2848,-2.5604],[-79.2948,-2.5657],[-79.3051,-2.562],[-79.3143,-2.5631],[-79.3271,-2.5578],[-79.3449,-2.5659],[-79.356,-2.5674],[-79.3728,-2.5568],[-79.377,-2.5397],[-79.3805,-2.5338],[-79.3803,-2.5278],[-79.3853,-2.5144],[-79.389,-2.51],[-79.3931,-2.498],[-79.4166,-2.4969],[-79.4267,-2.4989],[-79.4292,-2.5104],[-79.4275,-2.5263],[-79.4209,-2.5304],[-79.4262,-2.5496],[-79.4159,-2.5568],[-79.4254,-2.564],[-79.428,-2.5694],[-79.4275,-2.5776],[-79.4309,-2.5819],[-79.4202,-2.6018],[-79.4117,-2.6087],[-79.4217,-2.6094],[-79.4262,-2.6062],[-79.4337,-2.6044],[-79.4453,-2.5987],[-79.4452,-2.6032],[-79.4578,-2.5985],[-79.4638,-2.5986],[-79.47,-2.5959],[-79.4733,-2.603],[-79.4705,-2.6053],[-79.4698,-2.6129],[-79.4651,-2.6208],[-79.4691,-2.642],[-79.4749,-2.6365],[-79.4803,-2.6366],[-79.4789,-2.6425],[-79.4838,-2.6503],[-79.4907,-2.6508],[-79.5009,-2.6485],[-79.5019,-2.6631],[-79.4956,-2.6706],[-79.4831,-2.6893],[-79.4883,-2.693],[-79.4883,-2.702],[-79.5031,-2.702],[-79.5061,-2.7049],[-79.516,-2.7056],[-79.5199,-2.7085],[-79.5177,-2.7189],[-79.5318,-2.733],[-79.5505,-2.7405],[-79.5609,-2.7394],[-79.5636,-2.7443],[-79.5691,-2.7463],[-79.5784,-2.7438],[-79.5804,-2.7461],[-79.5972,-2.7469],[-79.6208,-2.7535],[-79.6245,-2.7644],[-79.6212,-2.7676],[-79.6215,-2.7747],[-79.6163,-2.7766],[-79.6095,-2.7916],[-79.5862,-2.7943],[-79.5772,-2.7911],[-79.5579,-2.7887],[-79.5481,-2.7884],[-79.5393,-2.8072],[-79.5302,-2.8074],[-79.5265,-2.8117],[-79.5275,-2.8176],[-79.5338,-2.8249],[-79.5313,-2.8373],[-79.5335,-2.8469],[-79.5268,-2.8557],[-79.522,-2.8566],[-79.5157,-2.8725],[-79.5056,-2.8725],[-79.5024,-2.8828],[-79.5084,-2.8946],[-79.5127,-2.8992],[-79.5099,-2.9137],[-79.5027,-2.9187],[-79.4976,-2.9286],[-79.5001,-2.9384],[-79.4838,-2.9473],[-79.4791,-2.9549],[-79.4781,-2.9628],[-79.4731,-2.9722],[-79.451,-2.9841],[-79.4527,-2.9917],[-79.4485,-2.996],[-79.4354,-2.999],[-79.427,-3.0028],[-79.4254,-3.0061],[-79.4131,-3.0211],[-79.4072,-3.0252],[-79.3974,-3.0266],[-79.389,-3.0344],[-79.3828,-3.0329],[-79.3765,-3.0383],[-79.3598,-3.0318]]]}},{"type":"Feature","properties":{"name":"Girón","admin_level":6},"geometry":{"type":"Polygon","coordinates":[[[-79.2356,-3.0626],[-79.2326,-3.0665],[-79.2364,-3.0772],[-79.2326,-3.0812],[-79.2349,-3.0966],[-79.2314,-3.1043],[-79.2344,-3.1086],[-79.2299,-3.1132],[-79.2286,-3.1207],[-79.2388,-3.1367],[-79.2368,-3.144],[-79.2314,-3.1451],[-79.2276,-3.1617],[-79.2216,-3.1651],[-79.2153,-3.1739],[-79.2133,-3.1934],[-79.212,-3.1975],[-79.2155,-3.2126],[-79.2191,-3.2187],[-79.2173,-3.2301],[-79.2309,-3.2273],[-79.2341,-3.2128],[-79.2446,-3.2081],[-79.2464,-3.2008],[-79.2582,-3.1929],[-79.2662,-3.1837],[-79.2695,-3.1735],[-79.2768,-3.1696],[-79.2888,-3.1821],[-79.3045,-3.1828],[-79.3043,-3.185],[-79.3084,-3.1927],[-79.3074,-3.2102],[-79.3053,-3.2072],[-79.296,-3.2069],[-79.2935,-3.2024],[-79.275,-3.2058],[-79.2639,-3.2195],[-79.2649,-3.2273],[-79.27,-3.2337],[-79.263,-3.2349],[-79.2519,-3.2414],[-79.2506,-3.2441],[-79.2409,-3.249],[-79.2452,-3.2569],[-79.2434,-3.262],[-79.2481,-3.2727],[-79.2462,-3.2774],[-79.2386,-3.2794],[-79.2313,-3.285],[-79.22,-3.2873],[-79.216,-3.2818],[-79.2022,-3.273],[-79.1932,-3.2615],[-79.1867,-3.2577],[-79.1845,-3.2509],[-79.1759,-3.2469],[-79.1671,-3.2318],[-79.1581,-3.2343],[-79.1496,-3.2346],[-79.1469,-3.2315],[-79.1409,-3.2317],[-79.1286,-3.2239],[-79.1203,-3.2247],[-79.1107,-3.2337],[-79.1032,-3.2343],[-79.0945,-3.2398],[-79.0909,-3.2359],[-79.0776,-3.2361],[-79.0676,-3.2385],[-79.0669,-3.2424],[-79.0581,-3.2434],[-79.052,-3.2352],[-79.0425,-3.2291],[-79.0378,-3.2226],[-79.0378,-3.2137],[-79.0398,-3.2093],[-79.0368,-3.2031],[-79.029,-3.1982],[-79.0222,-3.1885],[-79.027,-3.1847],[-79.029,-3.1758],[-79.0342,-3.17],[-79.041,-3.1676],[-79.0413,-3.1626],[-79.0463,-3.1556],[-79.0556,-3.1528],[-79.0593,-3.1347],[-79.0623,-3.1343],[-79.0764,-3.1395],[-79.0834,-3.1387],[-79.0889,-3.1291],[-79.0964,-3.119],[-79.0989,-3.1118],[-79.1063,-3.1076],[-79.125,-3.1099],[-79.1378,-3.1138],[-79.1434,-3.117],[-79.1528,-3.1114],[-79.1719,-3.1033],[-79.183,-3.0919],[-79.196,-3.0826],[-79.2033,-3.0809],[-79.2045,-3.0771],[-79.2118,-3.0707],[-79.2128,-3.065],[-79.2279,-3.0653],[-79.2356,-3.0626]]]}},{"type":"Feature","properties":{"name":"Gualaceo","admin_level":6},"geometry":{"type":"Polygon","coordinates":[[[-78.7703,-2.9126],[-78.765,-2.9114],[-78.7539,-2.9223],[-78.7522,-2.9291],[-78.7474,-2.9371],[-78.7417,-2.9527],[-78.7333,-2.9576],[-78.7183,-2.9564],[-78.7195,-2.9626],[-78.7136,-2.9695],[-78.7148,-2.9781],[-78.7053,-2.9787],[-78.696,-2.9765],[-78.6943,-2.9755],[-78.6937,-2.9766],[-78.6928,-2.9768],[-78.693,-2.9784],[-78.6917,-2.9809],[-78.6847,-2.9889],[-78.676,-2.992],[-78.6715,-3.0031],[-78.6705,-3.0126],[-78.6759,-3.018],[-78.6757,-3.0287],[-78.6754,-3.0295],[-78.6729,-3.0257],[-78.6637,-3.018],[-78.6641,-3.0117],[-78.6571,-3.0052],[-78.6584,-2.9924],[-78.6532,-2.9869],[-78.6388,-2.9812],[-78.6311,-2.968],[-78.6313,-2.9615],[-78.6351,-2.956],[-78.6368,-2.9528],[-78.6368,-2.9507],[-78.6355,-2.9462],[-78.632,-2.9382],[-78.6777,-2.927],[-78.6857,-2.9107],[-78.6957,-2.9077],[-78.6945,-2.8959],[-78.6915,-2.8794],[-78.6943,-2.8726],[-78.692,-2.8668],[-78.6897,-2.8544],[-78.6997,-2.8483],[-78.7023,-2.8456],[-78.6987,-2.8376],[-78.6998,-2.8278],[-78.6943,-2.8174],[-78.6942,-2.8129],[-78.6983,-2.8064],[-78.7116,-2.8086],[-78.7161,-2.8125],[-78.7269,-2.8115],[-78.7274,-2.8227],[-78.7318,-2.8226],[-78.7394,-2.8317],[-78.7437,-2.8328],[-78.7479,-2.8386],[-78.7479,-2.8434],[-78.7547,-2.8498],[-78.7605,-2.8518],[-78.774,-2.8491],[-78.7718,-2.8575],[-78.773,-2.861],[-78.7738,-2.8608],[-78.7802,-2.8643],[-78.7837,-2.8646],[-78.7903,-2.8613],[-78.8015,-2.8615],[-78.8035,-2.8561],[-78.8084,-2.8573],[-78.8176,-2.8559],[-78.8221,-2.8578],[-78.8284,-2.8584],[-78.8357,-2.857],[-78.8424,-2.8515],[-78.8482,-2.8525],[-78.8519,-2.8615],[-78.8565,-2.8683],[-78.8703,-2.8709],[-78.8765,-2.8707],[-78.882,-2.8773],[-78.8863,-2.8791],[-78.8916,-2.8902],[-78.8933,-2.8968],[-78.9006,-2.9124],[-78.9092,-2.9242],[-78.9077,-2.9299],[-78.9162,-2.9437],[-78.9121,-2.9572],[-78.9028,-2.9612],[-78.8978,-2.9701],[-78.8876,-2.9776],[-78.8796,-2.9783],[-78.8677,-2.9901],[-78.8602,-2.9946],[-78.8652,-2.9785],[-78.8525,-2.9803],[-78.842,-2.9859],[-78.8382,-2.9842],[-78.8346,-2.9884],[-78.8251,-2.9894],[-78.8156,-2.9963],[-78.8118,-2.9955],[-78.8091,-2.9975],[-78.8013,-2.9894],[-78.8011,-2.982],[-78.7903,-2.9876],[-78.7842,-2.9975],[-78.7837,-3.006],[-78.7785,-3.0028],[-78.781,-2.9915],[-78.7793,-2.9838],[-78.7737,-2.9837],[-78.773,-2.9703],[-78.7862,-2.9542],[-78.7865,-2.9485],[-78.7958,-2.9362],[-78.7971,-2.9335],[-78.7926,-2.9258],[-78.7863,-2.9198],[-78.7857,-2.9098],[-78.7743,-2.9078],[-78.7703,-2.9126]]]}},{"type":"Feature","properties":{"name":"Nabón","admin_level":6},"geometry":{"type":"Polygon","coordinates":[[[-79.1581,-3.2343],[-79.1671,-3.2318],[-79.1759,-3.2469],[-79.1845,-3.2509],[-79.1867,-3.2577],[-79.1932,-3.2615],[-79.2022,-3.273],[-79.216,-3.2818],[-79.22,-3.2873],[-79.2371,-3.2983],[-79.2459,-3.3001],[-79.2484,-3.3045],[-79.2585,-3.3101],[-79.2657,-3.3101],[-79.2694,-3.3148],[-79.2743,-3.3173],[-79.2669,-3.3238],[-79.2625,-3.3283],[-79.2522,-3.3342],[-79.259,-3.3386],[-79.272,-3.3511],[-79.2812,-3.3486],[-79.281,-3.3576],[-79.288,-3.3664],[-79.293,-3.3679],[-79.297,-3.3682],[-79.2995,-3.3693],[-79.3013,-3.369],[-79.3021,-3.3681],[-79.3016,-3.3772],[-79.3051,-3.3836],[-79.306,-3.3909],[-79.3088,-3.3938],[-79.3086,-3.4003],[-79.2998,-3.4076],[-79.3046,-3.4184],[-79.3041,-3.4281],[-79.3018,-3.436],[-79.2966,-3.4422],[-79.2978,-3.4452],[-79.2908,-3.4565],[-79.2895,-3.4666],[-79.2827,-3.4687],[-79.277,-3.477],[-79.2765,-3.4768],[-79.2763,-3.4728],[-79.2692,-3.462],[-79.257,-3.4534],[-79.2491,-3.4376],[-79.2366,-3.4287],[-79.2266,-3.4183],[-79.2223,-3.4114],[-79.2175,-3.3955],[-79.2047,-3.3743],[-79.2038,-3.3666],[-79.1993,-3.3647],[-79.1892,-3.3642],[-79.1849,-3.3712],[-79.1804,-3.3734],[-79.1697,-3.3728],[-79.1641,-3.3759],[-79.1519,-3.3695],[-79.1498,-3.3744],[-79.1567,-3.3841],[-79.1529,-3.3926],[-79.1561,-3.3992],[-79.1549,-3.4096],[-79.1471,-3.4047],[-79.1444,-3.4007],[-79.1373,-3.3997],[-79.1336,-3.4069],[-79.1328,-3.413],[-79.1207,-3.4164],[-79.1172,-3.4226],[-79.1165,-3.4307],[-79.1133,-3.434],[-79.0932,-3.4316],[-79.0759,-3.4427],[-79.0716,-3.453],[-79.0631,-3.4622],[-79.052,-3.4612],[-79.0554,-3.459],[-79.0546,-3.4525],[-79.0606,-3.4389],[-79.0686,-3.4385],[-79.0598,-3.4283],[-79.0403,-3.3933],[-79.028,-3.3834],[-79.0267,-3.3776],[-79.0287,-3.3725],[-79.0125,-3.3665],[-79.0114,-3.3549],[-79.0029,-3.3623],[-78.9934,-3.3582],[-78.9901,-3.3549],[-78.9789,-3.3506],[-78.9693,-3.3521],[-78.9583,-3.3438],[-78.943,-3.3414],[-78.9423,-3.3341],[-78.946,-3.3282],[-78.9472,-3.3131],[-78.9537,-3.3004],[-78.949,-3.2959],[-78.9427,-3.2997],[-78.9342,-3.2934],[-78.9359,-3.2882],[-78.9385,-3.2844],[-78.9453,-3.283],[-78.9576,-3.2738],[-78.9676,-3.2627],[-78.9751,-3.259],[-78.9794,-3.2596],[-78.9868,-3.2547],[-78.9884,-3.2502],[-78.9887,-3.2388],[-78.9914,-3.2282],[-79.0006,-3.2217],[-79.0069,-3.2119],[-79.007,-3.203],[-79.0152,-3.1915],[-79.0222,-3.1885],[-79.029,-3.1982],[-79.0368,-3.2031],[-79.0398,-3.2093],[-79.0378,-3.2137],[-79.0378,-3.2226],[-79.0425,-3.2291],[-79.052,-3.2352],[-79.0581,-3.2434],[-79.0669,-3.2424],[-79.0676,-3.2385],[-79.0776,-3.2361],[-79.0909,-3.2359],[-79.0945,-3.2398],[-79.1032,-3.2343],[-79.1107,-3.2337],[-79.1203,-3.2247],[-79.1286,-3.2239],[-79.1409,-3.2317],[-79.1469,-3.2315],[-79.1496,-3.2346],[-79.1581,-3.2343]]]}},{"type":"Feature","properties":{"name":"Paute","admin_level":6},"geometry":{"type":"Polygon","coordinates":[[[-78.6172,-2.6298],[-78.617,-2.629],[-78.6364,-2.648],[-78.6394,-2.648],[-78.6551,-2.6545],[-78.6582,-2.6543],[-78.6644,-2.6694],[-78.6652,-2.6753],[-78.6732,-2.6751],[-78.6822,-2.6697],[-78.6868,-2.6691],[-78.6897,-2.6733],[-78.6922,-2.6789],[-78.697,-2.6775],[-78.7015,-2.6817],[-78.7056,-2.6866],[-78.7163,-2.69],[-78.7216,-2.6885],[-78.7318,-2.6907],[-78.7367,-2.6875],[-78.7421,-2.6809],[-78.7501,-2.6748],[-78.7699,-2.6731],[-78.7752,-2.6807],[-78.7772,-2.6868],[-78.7815,-2.6882],[-78.7862,-2.7002],[-78.7925,-2.705],[-78.7951,-2.7106],[-78.8003,-2.7145],[-78.7991,-2.7207],[-78.7926,-2.7345],[-78.7921,-2.7438],[-78.795,-2.7464],[-78.7951,-2.76],[-78.8,-2.7726],[-78.8114,-2.7883],[-78.8222,-2.7982],[-78.8229,-2.8095],[-78.8166,-2.8231],[-78.8222,-2.8266],[-78.8296,-2.8209],[-78.8399,-2.8181],[-78.8457,-2.8231],[-78.8522,-2.824],[-78.859,-2.822],[-78.8693,-2.8225],[-78.8751,-2.8193],[-78.8743,-2.824],[-78.8808,-2.8289],[-78.8735,-2.8381],[-78.8703,-2.8408],[-78.861,-2.841],[-78.8588,-2.8471],[-78.8534,-2.852],[-78.8482,-2.8525],[-78.8424,-2.8515],[-78.8357,-2.857],[-78.8284,-2.8584],[-78.8221,-2.8578],[-78.8176,-2.8559],[-78.8084,-2.8573],[-78.8035,-2.8561],[-78.8015,-2.8615],[-78.7903,-2.8613],[-78.7837,-2.8646],[-78.7802,-2.8643],[-78.7738,-2.8608],[-78.773,-2.861],[-78.7718,-2.8575],[-78.774,-2.8491],[-78.7605,-2.8518],[-78.7547,-2.8498],[-78.7479,-2.8434],[-78.7479,-2.8386],[-78.7437,-2.8328],[-78.7394,-2.8317],[-78.7318,-2.8226],[-78.7274,-2.8227],[-78.7269,-2.8115],[-78.7289,-2.8051],[-78.7291,-2.7948],[-78.7339,-2.7812],[-78.7411,-2.7761],[-78.7507,-2.7778],[-78.7506,-2.7701],[-78.7409,-2.7619],[-78.7336,-2.7607],[-78.7333,-2.7569],[-78.7268,-2.7562],[-78.7201,-2.7601],[-78.7108,-2.7577],[-78.7051,-2.7644],[-78.6985,-2.765],[-78.6804,-2.7507],[-78.6782,-2.7455],[-78.6611,-2.7352],[-78.6581,-2.7297],[-78.6508,-2.7218],[-78.6451,-2.7213],[-78.6419,-2.7223],[-78.6393,-2.716],[-78.632,-2.7067],[-78.6253,-2.6949],[-78.6261,-2.688],[-78.6225,-2.6839],[-78.6172,-2.667],[-78.6172,-2.6415],[-78.6153,-2.6367],[-78.6172,-2.6298]]]}},{"type":"Feature","properties":{"name":"Pucará","admin_level":6},"geometry":{"type":"Polygon","coordinates":[[[-79.5124,-3.3101],[-79.4969,-3.315],[-79.4818,-3.3157],[-79.4794,-3.3175],[-79.4763,-3.3149],[-79.4744,-3.3125],[-79.4696,-3.3084],[-79.4668,-3.3039],[-79.4547,-3.3009],[-79.4538,-3.3033],[-79.444,-3.3013],[-79.44,-3.2982],[-79.4392,-3.2897],[-79.436,-3.2859],[-79.438,-3.2791],[-79.4334,-3.2613],[-79.4324,-3.2445],[-79.4302,-3.2413],[-79.4264,-3.2267],[-79.4132,-3.2148],[-79.4109,-3.2088],[-79.4114,-3.1899],[-79.4164,-3.1812],[-79.4231,-3.176],[-79.4274,-3.1752],[-79.4307,-3.1638],[-79.4359,-3.1597],[-79.4379,-3.1531],[-79.451,-3.1482],[-79.4542,-3.1411],[-79.4472,-3.1301],[-79.442,-3.1177],[-79.445,-3.1138],[-79.4453,-3.1058],[-79.4344,-3.0922],[-79.4475,-3.0837],[-79.4512,-3.0744],[-79.4581,-3.0691],[-79.4623,-3.0521],[-79.4768,-3.0468],[-79.4866,-3.0477],[-79.4947,-3.0506],[-79.5069,-3.0441],[-79.5134,-3.0316],[-79.522,-3.0283],[-79.5348,-3.0203],[-79.5411,-3.0208],[-79.544,-3.0238],[-79.5406,-3.0299],[-79.546,-3.0413],[-79.5481,-3.0514],[-79.5633,-3.0492],[-79.5608,-3.0585],[-79.5654,-3.0724],[-79.5734,-3.0824],[-79.5747,-3.0902],[-79.5811,-3.0981],[-79.5952,-3.0995],[-79.6027,-3.1028],[-79.6057,-3.108],[-79.616,-3.1086],[-79.6223,-3.1039],[-79.6278,-3.11],[-79.6187,-3.1182],[-79.6127,-3.1264],[-79.608,-3.1373],[-79.6341,-3.1369],[-79.6326,-3.1423],[-79.628,-3.1471],[-79.6195,-3.1489],[-79.609,-3.1606],[-79.6019,-3.1705],[-79.5977,-3.1807],[-79.6007,-3.1892],[-79.6,-3.2011],[-79.6022,-3.2161],[-79.61,-3.2223],[-79.6217,-3.227],[-79.629,-3.2342],[-79.6325,-3.2429],[-79.6361,-3.2469],[-79.6385,-3.259],[-79.6331,-3.2672],[-79.6395,-3.2821],[-79.6386,-3.2875],[-79.6444,-3.3018],[-79.6564,-3.3113],[-79.6632,-3.3203],[-79.6692,-3.3199],[-79.6666,-3.3225],[-79.6592,-3.3219],[-79.6556,-3.3256],[-79.6418,-3.3246],[-79.628,-3.3192],[-79.6276,-3.3239],[-79.6085,-3.3245],[-79.6032,-3.3256],[-79.597,-3.3221],[-79.5884,-3.322],[-79.5806,-3.3245],[-79.5734,-3.3173],[-79.5674,-3.3145],[-79.5533,-3.315],[-79.5398,-3.3143],[-79.5253,-3.3109],[-79.5157,-3.3074],[-79.5124,-3.3101]]]}},{"type":"Feature","properties":{"name":"San Fernando","admin_level":6},"geometry":{"type":"Polygon","coordinates":[[[-79.2635,-3.0582],[-79.2697,-3.0625],[-79.2763,-3.0718],[-79.2921,-3.0716],[-79.3038,-3.0666],[-79.304,-3.0733],[-79.3156,-3.0797],[-79.3203,-3.0918],[-79.3224,-3.1151],[-79.3246,-3.1185],[-79.3252,-3.1339],[-79.3204,-3.1402],[-79.3178,-3.1475],[-79.3181,-3.1579],[-79.3164,-3.166],[-79.3084,-3.1788],[-79.3051,-3.181],[-79.3045,-3.1828],[-79.2888,-3.1821],[-79.2768,-3.1696],[-79.2695,-3.1735],[-79.2662,-3.1837],[-79.2582,-3.1929],[-79.2464,-3.2008],[-79.2446,-3.2081],[-79.2341,-3.2128],[-79.2309,-3.2273],[-79.2173,-3.2301],[-79.2191,-3.2187],[-79.2155,-3.2126],[-79.212,-3.1975],[-79.2133,-3.1934],[-79.2153,-3.1739],[-79.2216,-3.1651],[-79.2276,-3.1617],[-79.2314,-3.1451],[-79.2368,-3.144],[-79.2388,-3.1367],[-79.2286,-3.1207],[-79.2299,-3.1132],[-79.2344,-3.1086],[-79.2314,-3.1043],[-79.2349,-3.0966],[-79.2326,-3.0812],[-79.2364,-3.0772],[-79.2326,-3.0665],[-79.2356,-3.0626],[-79.2481,-3.0521],[-79.2522,-3.0503],[-79.2592,-3.0536],[-79.2635,-3.0582]]]}},{"type":"Feature","properties":{"name":"Santa Isabel","admin_level":6},"geometry":{"type":"Polygon","coordinates":[[[-79.3074,-3.2102],[-79.3084,-3.1927],[-79.3043,-3.185],[-79.3045,-3.1828],[-79.3051,-3.181],[-79.3084,-3.1788],[-79.3164,-3.166],[-79.3181,-3.1579],[-79.3178,-3.1475],[-79.3204,-3.1402],[-79.3252,-3.1339],[-79.3246,-3.1185],[-79.3224,-3.1151],[-79.3203,-3.0918],[-79.3156,-3.0797],[-79.304,-3.0733],[-79.3038,-3.0666],[-79.3208,-3.0618],[-79.3299,-3.0536],[-79.3324,-3.0453],[-79.3405,-3.0394],[-79.3502,-3.0444],[-79.3535,-3.0444],[-79.3598,-3.0318],[-79.3765,-3.0383],[-79.3828,-3.0329],[-79.389,-3.0344],[-79.3974,-3.0266],[-79.4072,-3.0252],[-79.4131,-3.0211],[-79.4254,-3.0061],[-79.427,-3.0028],[-79.4354,-2.999],[-79.4485,-2.996],[-79.4527,-2.9917],[-79.451,-2.9841],[-79.4573,-2.9805],[-79.4558,-2.9865],[-79.458,-2.9938],[-79.4463,-3.0027],[-79.4492,-3.007],[-79.45,-3.0201],[-79.459,-3.0327],[-79.4728,-3.04],[-79.4768,-3.0468],[-79.4623,-3.0521],[-79.4581,-3.0691],[-79.4512,-3.0744],[-79.4475,-3.0837],[-79.4344,-3.0922],[-79.4453,-3.1058],[-79.445,-3.1138],[-79.442,-3.1177],[-79.4472,-3.1301],[-79.4542,-3.1411],[-79.451,-3.1482],[-79.4379,-3.1531],[-79.4359,-3.1597],[-79.4307,-3.1638],[-79.4274,-3.1752],[-79.4231,-3.176],[-79.4164,-3.1812],[-79.4114,-3.1899],[-79.4109,-3.2088],[-79.4132,-3.2148],[-79.4264,-3.2267],[-79.4302,-3.2413],[-79.4324,-3.2445],[-79.4334,-3.2613],[-79.438,-3.2791],[-79.436,-3.2859],[-79.4392,-3.2897],[-79.44,-3.2982],[-79.444,-3.3013],[-79.4538,-3.3033],[-79.4547,-3.3009],[-79.4668,-3.3039],[-79.4696,-3.3084],[-79.4744,-3.3125],[-79.4763,-3.3149],[-79.4793,-3.3173],[-79.4761,-3.3183],[-79.4746,-3.3193],[-79.4658,-3.3285],[-79.4615,-3.3303],[-79.452,-3.3304],[-79.4477,-3.3346],[-79.4369,-3.3376],[-79.4292,-3.3436],[-79.4227,-3.3416],[-79.4171,-3.3435],[-79.4089,-3.3424],[-79.3984,-3.3459],[-79.3821,-3.3465],[-79.3765,-3.349],[-79.3733,-3.3452],[-79.3673,-3.3447],[-79.3643,-3.3436],[-79.3617,-3.3434],[-79.3593,-3.3428],[-79.3532,-3.3431],[-79.3489,-3.339],[-79.3455,-3.342],[-79.3319,-3.3425],[-79.3296,-3.3487],[-79.3249,-3.3494],[-79.3058,-3.3573],[-79.3013,-3.365],[-79.3021,-3.3681],[-79.3013,-3.369],[-79.2995,-3.3693],[-79.297,-3.3682],[-79.293,-3.3679],[-79.288,-3.3664],[-79.281,-3.3576],[-79.2812,-3.3486],[-79.272,-3.3511],[-79.259,-3.3386],[-79.2522,-3.3342],[-79.2625,-3.3283],[-79.2669,-3.3238],[-79.2743,-3.3173],[-79.2694,-3.3148],[-79.2657,-3.3101],[-79.2585,-3.3101],[-79.2484,-3.3045],[-79.2459,-3.3001],[-79.2371,-3.2983],[-79.22,-3.2873],[-79.2313,-3.285],[-79.2386,-3.2794],[-79.2462,-3.2774],[-79.2481,-3.2727],[-79.2434,-3.262],[-79.2452,-3.2569],[-79.2409,-3.249],[-79.2506,-3.2441],[-79.2519,-3.2414],[-79.263,-3.2349],[-79.27,-3.2337],[-79.2649,-3.2273],[-79.2639,-3.2195],[-79.275,-3.2058],[-79.2935,-3.2024],[-79.296,-3.2069],[-79.3053,-3.2072],[-79.3074,-3.2102]]]}},{"type":"Feature","properties":{"name":"Sigsig","admin_level":6},"geometry":{"type":"Polygon","coordinates":[[[-78.8765,-3.0354],[-78.8775,-3.0382],[-78.8901,-3.0465],[-78.8966,-3.0556],[-78.8961,-3.0623],[-78.9041,-3.0722],[-78.9164,-3.0757],[-78.9239,-3.0805],[-78.9245,-3.0842],[-78.9364,-3.094],[-78.9415,-3.0961],[-78.9535,-3.1132],[-78.9625,-3.1189],[-78.9763,-3.1302],[-78.9868,-3.1341],[-78.9909,-3.1317],[-78.9952,-3.137],[-79.0001,-3.1387],[-79.0032,-3.1427],[-79.0014,-3.1467],[-79.0077,-3.1472],[-79.0062,-3.156],[-79.018,-3.1681],[-79.0275,-3.1718],[-79.029,-3.1758],[-79.027,-3.1847],[-79.0222,-3.1885],[-79.0152,-3.1915],[-79.007,-3.203],[-79.0069,-3.2119],[-79.0006,-3.2217],[-78.9914,-3.2282],[-78.9887,-3.2388],[-78.9884,-3.2502],[-78.9868,-3.2547],[-78.9794,-3.2596],[-78.9751,-3.259],[-78.9676,-3.2627],[-78.9576,-3.2738],[-78.9453,-3.283],[-78.9385,-3.2844],[-78.9359,-3.2882],[-78.9362,-3.2757],[-78.9237,-3.2709],[-78.9144,-3.2736],[-78.9036,-3.2653],[-78.9018,-3.2568],[-78.8918,-3.2517],[-78.8798,-3.2501],[-78.8658,-3.2397],[-78.8657,-3.2356],[-78.8567,-3.2296],[-78.8482,-3.2339],[-78.8415,-3.2443],[-78.8342,-3.2451],[-78.8304,-3.2393],[-78.8322,-3.2349],[-78.8261,-3.2304],[-78.8194,-3.2188],[-78.8114,-3.2088],[-78.7953,-3.1932],[-78.7893,-3.1899],[-78.7803,-3.1793],[-78.775,-3.1705],[-78.7552,-3.1592],[-78.7502,-3.1527],[-78.7506,-3.1466],[-78.7372,-3.1398],[-78.7304,-3.1415],[-78.7185,-3.1358],[-78.7143,-3.1353],[-78.7036,-3.1274],[-78.6887,-3.1051],[-78.6859,-3.0924],[-78.6849,-3.0704],[-78.6794,-3.0678],[-78.6734,-3.0605],[-78.6824,-3.0471],[-78.6935,-3.045],[-78.7027,-3.0397],[-78.7133,-3.037],[-78.7185,-3.0335],[-78.7269,-3.037],[-78.7348,-3.0333],[-78.7386,-3.0337],[-78.7424,-3.0348],[-78.7521,-3.0318],[-78.7562,-3.025],[-78.7617,-3.0236],[-78.7634,-3.0118],[-78.7659,-3.0058],[-78.7697,-2.9994],[-78.7727,-2.9985],[-78.7737,-2.9837],[-78.7793,-2.9838],[-78.781,-2.9915],[-78.7785,-3.0028],[-78.7837,-3.006],[-78.7842,-2.9975],[-78.7903,-2.9876],[-78.8011,-2.982],[-78.8013,-2.9894],[-78.8091,-2.9975],[-78.8118,-2.9955],[-78.8156,-2.9963],[-78.8251,-2.9894],[-78.8346,-2.9884],[-78.8382,-2.9842],[-78.842,-2.9859],[-78.8525,-2.9803],[-78.8652,-2.9785],[-78.8602,-2.9946],[-78.8667,-2.9985],[-78.8678,-3.0026],[-78.8858,-3.0019],[-78.8876,-3.005],[-78.8798,-3.008],[-78.8761,-3.0133],[-78.8803,-3.0196],[-78.8818,-3.027],[-78.8765,-3.0354]]]}},{"type":"Feature","properties":{"name":"Oña","admin_level":6},"geometry":{"type":"Polygon","coordinates":[[[-79.1498,-3.3744],[-79.1519,-3.3695],[-79.1641,-3.3759],[-79.1697,-3.3728],[-79.1804,-3.3734],[-79.1849,-3.3712],[-79.1892,-3.3642],[-79.1993,-3.3647],[-79.2038,-3.3666],[-79.2047,-3.3743],[-79.2175,-3.3955],[-79.2223,-3.4114],[-79.2266,-3.4183],[-79.2366,-3.4287],[-79.2491,-3.4376],[-79.257,-3.4534],[-79.2692,-3.462],[-79.2763,-3.4728],[-79.2765,-3.4768],[-79.2654,-3.4775],[-79.2572,-3.4757],[-79.2541,-3.4722],[-79.2446,-3.4688],[-79.2321,-3.4628],[-79.2224,-3.4622],[-79.2178,-3.4546],[-79.2133,-3.4546],[-79.2078,-3.4486],[-79.1948,-3.4455],[-79.1892,-3.4395],[-79.1835,-3.4391],[-79.1805,-3.442],[-79.1792,-3.4578],[-79.1752,-3.4677],[-79.1612,-3.4705],[-79.1562,-3.49],[-79.1589,-3.4994],[-79.1531,-3.5121],[-79.1365,-3.5277],[-79.1365,-3.5345],[-79.1333,-3.5406],[-79.1358,-3.5461],[-79.1346,-3.5504],[-79.1396,-3.5584],[-79.1398,-3.5681],[-79.137,-3.5789],[-79.1351,-3.5914],[-79.1311,-3.6012],[-79.1187,-3.6013],[-79.1152,-3.6119],[-79.109,-3.6131],[-79.1057,-3.6173],[-79.1067,-3.6217],[-79.1017,-3.6298],[-79.0952,-3.6254],[-79.0914,-3.6236],[-79.0807,-3.6236],[-79.0764,-3.6213],[-79.0561,-3.6048],[-79.0583,-3.5991],[-79.0545,-3.5863],[-79.0413,-3.5749],[-79.0559,-3.5727],[-79.0483,-3.5613],[-79.0441,-3.5503],[-79.0461,-3.5457],[-79.0523,-3.5438],[-79.0579,-3.5356],[-79.0599,-3.5267],[-79.0668,-3.5132],[-79.0649,-3.5002],[-79.052,-3.4882],[-79.0451,-3.4843],[-79.0431,-3.4725],[-79.0448,-3.468],[-79.052,-3.4612],[-79.0631,-3.4622],[-79.0716,-3.453],[-79.0759,-3.4427],[-79.0932,-3.4316],[-79.1133,-3.434],[-79.1165,-3.4307],[-79.1172,-3.4226],[-79.1207,-3.4164],[-79.1328,-3.413],[-79.1336,-3.4069],[-79.1373,-3.3997],[-79.1444,-3.4007],[-79.1471,-3.4047],[-79.1549,-3.4096],[-79.1561,-3.3992],[-79.1529,-3.3926],[-79.1567,-3.3841],[-79.1498,-3.3744]]]}},{"type":"Feature","properties":{"name":"Chordeleg","admin_level":6},"geometry":{"type":"Polygon","coordinates":[[[-78.6734,-3.0605],[-78.6717,-3.047],[-78.6762,-3.0365],[-78.6754,-3.0295],[-78.6757,-3.0287],[-78.6759,-3.018],[-78.6705,-3.0126],[-78.6715,-3.0031],[-78.676,-2.992],[-78.6847,-2.9889],[-78.6917,-2.9809],[-78.693,-2.9784],[-78.6928,-2.9768],[-78.6937,-2.9766],[-78.6943,-2.9755],[-78.696,-2.9765],[-78.7053,-2.9787],[-78.7148,-2.9781],[-78.7136,-2.9695],[-78.7195,-2.9626],[-78.7183,-2.9564],[-78.7333,-2.9576],[-78.7417,-2.9527],[-78.7474,-2.9371],[-78.7522,-2.9291],[-78.7539,-2.9223],[-78.765,-2.9114],[-78.7703,-2.9126],[-78.7743,-2.9078],[-78.7857,-2.9098],[-78.7863,-2.9198],[-78.7926,-2.9258],[-78.7971,-2.9335],[-78.7958,-2.9362],[-78.7865,-2.9485],[-78.7862,-2.9542],[-78.773,-2.9703],[-78.7737,-2.9837],[-78.7727,-2.9985],[-78.7697,-2.9994],[-78.7659,-3.0058],[-78.7634,-3.0118],[-78.7617,-3.0236],[-78.7562,-3.025],[-78.7521,-3.0318],[-78.7424,-3.0348],[-78.7386,-3.0337],[-78.7348,-3.0333],[-78.7269,-3.037],[-78.7185,-3.0335],[-78.7133,-3.037],[-78.7027,-3.0397],[-78.6935,-3.045],[-78.6824,-3.0471],[-78.6734,-3.0605]]]}},{"type":"Feature","properties":{"name":"El Pan","admin_level":6},"geometry":{"type":"Polygon","coordinates":[[[-78.6945,-2.8959],[-78.6957,-2.9077],[-78.6857,-2.9107],[-78.6777,-2.927],[-78.632,-2.9382],[-78.6283,-2.9339],[-78.6296,-2.9232],[-78.6323,-2.9147],[-78.6155,-2.8989],[-78.6115,-2.8902],[-78.6067,-2.8866],[-78.6022,-2.8801],[-78.6,-2.8718],[-78.588,-2.8587],[-78.5829,-2.8562],[-78.5875,-2.8558],[-78.5982,-2.8474],[-78.6012,-2.8427],[-78.6167,-2.8337],[-78.6266,-2.835],[-78.6371,-2.8244],[-78.6446,-2.825],[-78.6544,-2.82],[-78.6594,-2.8029],[-78.6616,-2.798],[-78.6576,-2.7909],[-78.6577,-2.7729],[-78.6607,-2.7695],[-78.6557,-2.7647],[-78.6536,-2.7581],[-78.6499,-2.7559],[-78.6504,-2.7499],[-78.6466,-2.7431],[-78.6459,-2.7406],[-78.6537,-2.7395],[-78.6577,-2.7418],[-78.6671,-2.7525],[-78.6772,-2.7719],[-78.6805,-2.7854],[-78.686,-2.7934],[-78.6948,-2.7991],[-78.6983,-2.8064],[-78.6942,-2.8129],[-78.6943,-2.8174],[-78.6998,-2.8278],[-78.6987,-2.8376],[-78.7023,-2.8456],[-78.6997,-2.8483],[-78.6897,-2.8544],[-78.692,-2.8668],[-78.6943,-2.8726],[-78.6915,-2.8794],[-78.6945,-2.8959]]]}},{"type":"Feature","properties":{"name":"Sevilla de Oro","admin_level":6},"geometry":{"type":"Polygon","coordinates":[[[-78.5696,-2.5587],[-78.5714,-2.5651],[-78.5806,-2.5744],[-78.5915,-2.5774],[-78.6043,-2.586],[-78.6173,-2.5902],[-78.623,-2.5978],[-78.6253,-2.6067],[-78.6225,-2.6179],[-78.6183,-2.6253],[-78.617,-2.629],[-78.6172,-2.6298],[-78.6153,-2.6367],[-78.6172,-2.6415],[-78.6172,-2.667],[-78.6225,-2.6839],[-78.6261,-2.688],[-78.6253,-2.6949],[-78.632,-2.7067],[-78.6393,-2.716],[-78.6441,-2.7273],[-78.6459,-2.7406],[-78.6466,-2.7431],[-78.6504,-2.7499],[-78.6499,-2.7559],[-78.6536,-2.7581],[-78.6557,-2.7647],[-78.6607,-2.7695],[-78.6577,-2.7729],[-78.6576,-2.7909],[-78.6616,-2.798],[-78.6594,-2.8029],[-78.6544,-2.82],[-78.6446,-2.825],[-78.6371,-2.8244],[-78.6266,-2.835],[-78.6167,-2.8337],[-78.6012,-2.8427],[-78.5982,-2.8474],[-78.5875,-2.8558],[-78.5829,-2.8562],[-78.5746,-2.8489],[-78.5772,-2.8418],[-78.5779,-2.8274],[-78.5879,-2.8174],[-78.5944,-2.8189],[-78.6075,-2.794],[-78.615,-2.7841],[-78.6083,-2.7779],[-78.6027,-2.7656],[-78.5994,-2.7614],[-78.5945,-2.7641],[-78.5894,-2.7531],[-78.5922,-2.7445],[-78.5822,-2.7233],[-78.5777,-2.7183],[-78.5779,-2.7073],[-78.5673,-2.7044],[-78.5643,-2.7006],[-78.5568,-2.6965],[-78.5456,-2.696],[-78.5358,-2.6933],[-78.5307,-2.6938],[-78.517,-2.686],[-78.5144,-2.6785],[-78.5019,-2.6719],[-78.4854,-2.6602],[-78.4749,-2.663],[-78.4688,-2.6611],[-78.45,-2.6525],[-78.4452,-2.6517],[-78.4349,-2.6437],[-78.4317,-2.6369],[-78.4222,-2.631],[-78.426,-2.6181],[-78.4352,-2.607],[-78.4363,-2.5997],[-78.444,-2.5944],[-78.4608,-2.5911],[-78.4738,-2.577],[-78.4808,-2.5728],[-78.4982,-2.5721],[-78.505,-2.575],[-78.5145,-2.5828],[-78.5228,-2.5958],[-78.5248,-2.6073],[-78.5285,-2.6194],[-78.5333,-2.6269],[-78.537,-2.6265],[-78.5523,-2.6177],[-78.5616,-2.6095],[-78.5674,-2.5907],[-78.5609,-2.5753],[-78.5598,-2.5651],[-78.5564,-2.5601],[-78.5643,-2.5545],[-78.5696,-2.5587]]]}},{"type":"Feature","properties":{"name":"Guachapala","admin_level":6},"geometry":{"type":"Polygon","coordinates":[[[-78.6983,-2.8064],[-78.6948,-2.7991],[-78.686,-2.7934],[-78.6805,-2.7854],[-78.6772,-2.7719],[-78.6671,-2.7525],[-78.6577,-2.7418],[-78.6537,-2.7395],[-78.6459,-2.7406],[-78.6441,-2.7273],[-78.6419,-2.7223],[-78.6451,-2.7213],[-78.6508,-2.7218],[-78.6581,-2.7297],[-78.6611,-2.7352],[-78.6782,-2.7455],[-78.6804,-2.7507],[-78.6985,-2.765],[-78.7051,-2.7644],[-78.7108,-2.7577],[-78.7201,-2.7601],[-78.7268,-2.7562],[-78.7333,-2.7569],[-78.7336,-2.7607],[-78.7409,-2.7619],[-78.7506,-2.7701],[-78.7507,-2.7778],[-78.7411,-2.7761],[-78.7339,-2.7812],[-78.7291,-2.7948],[-78.7289,-2.8051],[-78.7269,-2.8115],[-78.7161,-2.8125],[-78.7116,-2.8086],[-78.6983,-2.8064]]]}},{"type":"Feature","properties":{"name":"Ponce Enríquez","admin_level":6},"geometry":{"type":"Polygon","coordinates":[[[-79.5084,-2.8946],[-79.5024,-2.8828],[-79.5056,-2.8725],[-79.5157,-2.8725],[-79.522,-2.8566],[-79.5268,-2.8557],[-79.5335,-2.8469],[-79.5313,-2.8373],[-79.5338,-2.8249],[-79.5275,-2.8176],[-79.5265,-2.8117],[-79.5302,-2.8074],[-79.5393,-2.8072],[-79.5481,-2.7884],[-79.5579,-2.7887],[-79.5772,-2.7911],[-79.5862,-2.7943],[-79.6095,-2.7916],[-79.6162,-2.7941],[-79.629,-2.8053],[-79.6315,-2.8116],[-79.6468,-2.8194],[-79.6541,-2.8205],[-79.6419,-2.8381],[-79.6331,-2.8491],[-79.6153,-2.858],[-79.6145,-2.8697],[-79.6083,-2.8804],[-79.5979,-2.885],[-79.5955,-2.8875],[-79.5945,-2.9021],[-79.5995,-2.9036],[-79.6075,-2.9007],[-79.6075,-2.9127],[-79.6242,-2.9194],[-79.632,-2.9249],[-79.6513,-2.9357],[-79.6599,-2.9428],[-79.6513,-2.9465],[-79.6451,-2.9831],[-79.6451,-2.9898],[-79.6543,-2.9862],[-79.6591,-2.9754],[-79.6642,-2.9725],[-79.675,-2.9746],[-79.687,-2.9743],[-79.7028,-2.9765],[-79.7111,-2.974],[-79.7206,-2.9787],[-79.7259,-2.9792],[-79.7278,-2.9861],[-79.7165,-2.9934],[-79.7171,-3.0059],[-79.7126,-3.0153],[-79.7248,-3.0149],[-79.7344,-3.0098],[-79.7398,-3.0293],[-79.7457,-3.0296],[-79.7456,-3.0453],[-79.7496,-3.0536],[-79.7607,-3.0636],[-79.7632,-3.0627],[-79.7604,-3.0687],[-79.7556,-3.0697],[-79.7541,-3.0762],[-79.7502,-3.0777],[-79.7409,-3.0871],[-79.7356,-3.0953],[-79.7278,-3.0984],[-79.7221,-3.0969],[-79.7091,-3.1008],[-79.705,-3.1046],[-79.6942,-3.1041],[-79.6887,-3.1055],[-79.681,-3.1157],[-79.6729,-3.1211],[-79.6667,-3.1222],[-79.6587,-3.1271],[-79.6521,-3.127],[-79.6341,-3.1369],[-79.608,-3.1373],[-79.6127,-3.1264],[-79.6187,-3.1182],[-79.6278,-3.11],[-79.6223,-3.1039],[-79.616,-3.1086],[-79.6057,-3.108],[-79.6027,-3.1028],[-79.5952,-3.0995],[-79.5811,-3.0981],[-79.5747,-3.0902],[-79.5734,-3.0824],[-79.5654,-3.0724],[-79.5608,-3.0585],[-79.5633,-3.0492],[-79.5481,-3.0514],[-79.546,-3.0413],[-79.5406,-3.0299],[-79.544,-3.0238],[-79.5411,-3.0208],[-79.5348,-3.0203],[-79.522,-3.0283],[-79.5134,-3.0316],[-79.5069,-3.0441],[-79.4947,-3.0506],[-79.4866,-3.0477],[-79.4768,-3.0468],[-79.4728,-3.04],[-79.459,-3.0327],[-79.45,-3.0201],[-79.4492,-3.007],[-79.4463,-3.0027],[-79.458,-2.9938],[-79.4558,-2.9865],[-79.4573,-2.9805],[-79.4731,-2.9722],[-79.4781,-2.9628],[-79.4791,-2.9549],[-79.4838,-2.9473],[-79.5001,-2.9384],[-79.4976,-2.9286],[-79.5027,-2.9187],[-79.5099,-2.9137],[-79.5127,-2.8992],[-79.5084,-2.8946]]]}},{"type":"Feature","properties":{"name":"Baños","admin_level":8},"geometry":{"type":"Polygon","coordinates":[[[-79.0416,-2.9353],[-79.0443,-2.9334],[-79.0453,-2.9351],[-79.0483,-2.9352],[-79.0508,-2.9329],[-79.0521,-2.9326],[-79.0561,-2.9272],[-79.0566,-2.9256],[-79.0563,-2.9214],[-79.0574,-2.9203],[-79.0554,-2.9184],[-79.0558,-2.9182],[-79.0551,-2.9165],[-79.0496,-2.9163],[-79.0501,-2.9145],[-79.0493,-2.9142],[-79.0495,-2.9126],[-79.0488,-2.9098],[-79.047,-2.9051],[-79.0508,-2.9043],[-79.0495,-2.9006],[-79.0546,-2.902],[-79.0603,-2.9015],[-79.0668,-2.8966],[-79.0756,-2.8969],[-79.0744,-2.9066],[-79.0816,-2.9122],[-79.0826,-2.9174],[-79.0955,-2.9271],[-79.1077,-2.9289],[-79.1148,-2.9318],[-79.1208,-2.9368],[-79.1255,-2.9324],[-79.1383,-2.9348],[-79.1441,-2.9428],[-79.1551,-2.951],[-79.1664,-2.9509],[-79.1759,-2.9445],[-79.1819,-2.9357],[-79.1927,-2.9312],[-79.2025,-2.9337],[-79.2096,-2.9326],[-79.2213,-2.9421],[-79.2264,-2.9402],[-79.2329,-2.9509],[-79.2378,-2.9551],[-79.2426,-2.9511],[-79.2444,-2.9455],[-79.2554,-2.935],[-79.2622,-2.9351],[-79.271,-2.9284],[-79.279,-2.9137],[-79.2852,-2.91],[-79.29,-2.9037],[-79.2941,-2.9012],[-79.2975,-2.9027],[-79.3013,-2.9089],[-79.3028,-2.9191],[-79.3069,-2.9244],[-79.3128,-2.9261],[-79.3139,-2.9318],[-79.3208,-2.9398],[-79.3218,-2.9539],[-79.3256,-2.9604],[-79.3376,-2.9662],[-79.3346,-2.9791],[-79.3379,-2.9878],[-79.345,-2.9969],[-79.3588,-3.003],[-79.3577,-3.0096],[-79.3524,-3.0159],[-79.3637,-3.0202],[-79.3652,-3.0242],[-79.3598,-3.0318],[-79.3535,-3.0444],[-79.3502,-3.0444],[-79.3405,-3.0394],[-79.3324,-3.0453],[-79.3299,-3.0536],[-79.3208,-3.0618],[-79.3038,-3.0666],[-79.2921,-3.0716],[-79.2763,-3.0718],[-79.2697,-3.0625],[-79.2635,-3.0582],[-79.2592,-3.0536],[-79.2522,-3.0503],[-79.2481,-3.0521],[-79.2356,-3.0626],[-79.2328,-3.0587],[-79.2318,-3.0558],[-79.2273,-3.0468],[-79.2258,-3.0405],[-79.2226,-3.0367],[-79.2195,-3.0241],[-79.2148,-3.0206],[-79.2096,-3.023],[-79.1978,-3.0244],[-79.1907,-3.0223],[-79.1855,-3.0184],[-79.184,-3.014],[-79.1749,-3.0096],[-79.1672,-3.0069],[-79.1533,-2.9976],[-79.1463,-2.9962],[-79.1419,-2.9926],[-79.129,-2.9915],[-79.1177,-2.9886],[-79.1132,-2.9893],[-79.1014,-2.9813],[-79.0887,-2.974],[-79.0861,-2.9695],[-79.0729,-2.9667],[-79.0684,-2.9666],[-79.0658,-2.9638],[-79.0598,-2.964],[-79.0598,-2.961],[-79.0564,-2.9574],[-79.0545,-2.9576],[-79.052,-2.9604],[-79.0508,-2.9604],[-79.0493,-2.962],[-79.049,-2.9563],[-79.0456,-2.9488],[-79.0421,-2.9466],[-79.045,-2.9384],[-79.0416,-2.9353]]]}},{"type":"Feature","properties":{"name":"Cumbe","admin_level":8},"geometry":{"type":"Polygon","coordinates":[[[-78.9781,-3.0444],[-78.9941,-3.0437],[-78.9984,-3.0461],[-79.0034,-3.0424],[-79.013,-3.0395],[-79.0205,-3.0439],[-79.0263,-3.037],[-79.0327,-3.0376],[-79.038,-3.0426],[-79.0503,-3.0434],[-79.0518,-3.0393],[-79.0554,-3.0477],[-79.0445,-3.058],[-79.0388,-3.0677],[-79.0303,-3.0772],[-79.028,-3.0894],[-79.0367,-3.0958],[-79.0396,-3.1002],[-79.0411,-3.1142],[-79.0372,-3.1193],[-79.0385,-3.1314],[-79.043,-3.1397],[-79.0556,-3.1528],[-79.0463,-3.1556],[-79.0413,-3.1626],[-79.041,-3.1676],[-79.0342,-3.17],[-79.029,-3.1758],[-79.0275,-3.1718],[-79.018,-3.1681],[-79.0062,-3.156],[-79.0077,-3.1472],[-79.0014,-3.1467],[-79.0032,-3.1427],[-79.0001,-3.1387],[-79.0014,-3.1346],[-78.9986,-3.1254],[-78.9992,-3.1169],[-78.9967,-3.1124],[-78.9996,-3.0982],[-79.0006,-3.0862],[-78.9922,-3.0842],[-78.9919,-3.0767],[-78.9829,-3.0662],[-78.9788,-3.0637],[-78.9806,-3.0584],[-78.9781,-3.0444]]]}},{"type":"Feature","properties":{"name":"Chaucha","admin_level":8},"geometry":{"type":"Polygon","coordinates":[[[-79.2941,-2.9012],[-79.2867,-2.897],[-79.2808,-2.8917],[-79.2838,-2.8831],[-79.289,-2.8785],[-79.2877,-2.8588],[-79.2862,-2.854],[-79.289,-2.852],[-79.2995,-2.8527],[-79.305,-2.857],[-79.3113,-2.8453],[-79.3151,-2.8434],[-79.3209,-2.8456],[-79.3289,-2.8415],[-79.3322,-2.8474],[-79.3386,-2.8446],[-79.3425,-2.846],[-79.3424,-2.8537],[-79.3539,-2.859],[-79.3697,-2.8621],[-79.3727,-2.861],[-79.3771,-2.8524],[-79.3856,-2.8495],[-79.3931,-2.8502],[-79.4041,-2.856],[-79.4107,-2.8684],[-79.4199,-2.8745],[-79.4265,-2.8727],[-79.4325,-2.8666],[-79.4443,-2.8711],[-79.4495,-2.8763],[-79.4618,-2.8811],[-79.4626,-2.8861],[-79.4743,-2.9022],[-79.4798,-2.9039],[-79.4901,-2.8965],[-79.4967,-2.895],[-79.5036,-2.8969],[-79.5084,-2.8946],[-79.5127,-2.8992],[-79.5099,-2.9137],[-79.5027,-2.9187],[-79.4976,-2.9286],[-79.5001,-2.9384],[-79.4838,-2.9473],[-79.4791,-2.9549],[-79.4781,-2.9628],[-79.4731,-2.9722],[-79.451,-2.9841],[-79.4527,-2.9917],[-79.4485,-2.996],[-79.4354,-2.999],[-79.427,-3.0028],[-79.4254,-3.0061],[-79.4131,-3.0211],[-79.4072,-3.0252],[-79.3974,-3.0266],[-79.389,-3.0344],[-79.3828,-3.0329],[-79.3765,-3.0383],[-79.3598,-3.0318],[-79.3652,-3.0242],[-79.3637,-3.0202],[-79.3524,-3.0159],[-79.3577,-3.0096],[-79.3588,-3.003],[-79.345,-2.9969],[-79.3379,-2.9878],[-79.3346,-2.9791],[-79.3376,-2.9662],[-79.3256,-2.9604],[-79.3218,-2.9539],[-79.3208,-2.9398],[-79.3139,-2.9318],[-79.3128,-2.9261],[-79.3069,-2.9244],[-79.3028,-2.9191],[-79.3013,-2.9089],[-79.2975,-2.9027],[-79.2941,-2.9012]]]}},{"type":"Feature","properties":{"name":"Checa (Jidcay)","admin_level":8},"geometry":{"type":"Polygon","coordinates":[[[-78.9906,-2.7268],[-79.0047,-2.7246],[-79.007,-2.7164],[-79.0215,-2.6885],[-79.0322,-2.6826],[-79.0357,-2.6781],[-79.0398,-2.6788],[-79.0461,-2.6841],[-79.0588,-2.6905],[-79.0673,-2.6908],[-79.0742,-2.6953],[-79.0799,-2.7081],[-79.0757,-2.7168],[-79.0739,-2.7293],[-79.0631,-2.7284],[-79.0591,-2.7264],[-79.0468,-2.7305],[-79.0257,-2.7493],[-79.016,-2.7555],[-79.0124,-2.7616],[-79.0149,-2.7688],[-79.0085,-2.7832],[-79.007,-2.792],[-79.0079,-2.7989],[-78.9884,-2.8224],[-78.9849,-2.8064],[-78.9799,-2.7938],[-78.9833,-2.7892],[-78.9937,-2.7828],[-78.9934,-2.7716],[-78.9879,-2.7636],[-78.9931,-2.7556],[-78.9936,-2.7491],[-78.9949,-2.7441],[-78.9891,-2.7366],[-78.9914,-2.7332],[-78.9906,-2.7268]]]}},{"type":"Feature","properties":{"name":"Chiquintad","admin_level":8},"geometry":{"type":"Polygon","coordinates":[[[-79.0739,-2.7293],[-79.0779,-2.7303],[-79.0876,-2.7272],[-79.1024,-2.7216],[-79.1132,-2.72],[-79.1155,-2.7169],[-79.13,-2.7145],[-79.1438,-2.7147],[-79.1438,-2.725],[-79.1461,-2.732],[-79.1411,-2.7342],[-79.1383,-2.7375],[-79.124,-2.7398],[-79.115,-2.7427],[-79.109,-2.7418],[-79.1062,-2.746],[-79.1039,-2.7559],[-79.0954,-2.7692],[-79.0892,-2.7743],[-79.0834,-2.7818],[-79.0724,-2.784],[-79.0653,-2.7945],[-79.0604,-2.7963],[-79.0563,-2.8035],[-79.049,-2.8042],[-79.0398,-2.8136],[-79.0317,-2.819],[-79.0187,-2.8267],[-79.0119,-2.8275],[-78.9994,-2.8385],[-78.9924,-2.8417],[-78.9854,-2.8344],[-78.9866,-2.8267],[-78.9884,-2.8224],[-79.0079,-2.7989],[-79.007,-2.792],[-79.0085,-2.7832],[-79.0149,-2.7688],[-79.0124,-2.7616],[-79.016,-2.7555],[-79.0257,-2.7493],[-79.0468,-2.7305],[-79.0591,-2.7264],[-79.0631,-2.7284],[-79.0739,-2.7293]]]}},{"type":"Feature","properties":{"name":"Llacao","admin_level":8},"geometry":{"type":"Polygon","coordinates":[[[-78.9282,-2.8315],[-78.9413,-2.8309],[-78.9443,-2.8293],[-78.948,-2.8196],[-78.9495,-2.8275],[-78.9565,-2.8308],[-78.9596,-2.8349],[-78.9576,-2.8432],[-78.9528,-2.852],[-78.946,-2.8586],[-78.9375,-2.8599],[-78.9325,-2.8572],[-78.931,-2.8574],[-78.9156,-2.8469],[-78.9121,-2.846],[-78.9081,-2.8444],[-78.9056,-2.8441],[-78.8991,-2.8449],[-78.8919,-2.8447],[-78.8918,-2.8458],[-78.8909,-2.8457],[-78.8879,-2.8448],[-78.8878,-2.8419],[-78.8746,-2.8399],[-78.8735,-2.8381],[-78.8808,-2.8289],[-78.8838,-2.8349],[-78.8913,-2.8348],[-78.9004,-2.8368],[-78.9161,-2.8354],[-78.9282,-2.8315]]]}},{"type":"Feature","properties":{"name":"Molleturo","admin_level":8},"geometry":{"type":"Polygon","coordinates":[[[-79.2862,-2.854],[-79.2858,-2.8491],[-79.2787,-2.8384],[-79.2773,-2.8341],[-79.2677,-2.8248],[-79.2737,-2.822],[-79.2798,-2.8118],[-79.2827,-2.8003],[-79.2986,-2.8015],[-79.3011,-2.7982],[-79.2921,-2.7834],[-79.2916,-2.7793],[-79.2863,-2.7778],[-79.2822,-2.7713],[-79.2778,-2.7541],[-79.2664,-2.7502],[-79.2629,-2.7434],[-79.2629,-2.7349],[-79.2582,-2.7313],[-79.2511,-2.7209],[-79.2444,-2.7192],[-79.2407,-2.7121],[-79.2424,-2.6993],[-79.2467,-2.6938],[-79.2454,-2.6871],[-79.2462,-2.6753],[-79.2434,-2.6758],[-79.2421,-2.67],[-79.2422,-2.6508],[-79.2437,-2.6429],[-79.2467,-2.6395],[-79.2492,-2.6289],[-79.2454,-2.6142],[-79.2482,-2.6045],[-79.2509,-2.5842],[-79.256,-2.5783],[-79.2552,-2.5738],[-79.272,-2.5635],[-79.2802,-2.5653],[-79.2848,-2.5604],[-79.2948,-2.5657],[-79.3051,-2.562],[-79.3143,-2.5631],[-79.3271,-2.5578],[-79.3449,-2.5659],[-79.356,-2.5674],[-79.3728,-2.5568],[-79.377,-2.5397],[-79.3805,-2.5338],[-79.3803,-2.5278],[-79.3853,-2.5144],[-79.389,-2.51],[-79.3931,-2.498],[-79.4166,-2.4969],[-79.4267,-2.4989],[-79.4292,-2.5104],[-79.4275,-2.5263],[-79.4209,-2.5304],[-79.4262,-2.5496],[-79.4159,-2.5568],[-79.4254,-2.564],[-79.428,-2.5694],[-79.4275,-2.5776],[-79.4309,-2.5819],[-79.4202,-2.6018],[-79.4117,-2.6087],[-79.4217,-2.6094],[-79.4262,-2.6062],[-79.4337,-2.6044],[-79.4453,-2.5987],[-79.4452,-2.6032],[-79.4578,-2.5985],[-79.4638,-2.5986],[-79.47,-2.5959],[-79.4733,-2.603],[-79.4705,-2.6053],[-79.4698,-2.6129],[-79.4651,-2.6208],[-79.4691,-2.642],[-79.4749,-2.6365],[-79.4803,-2.6366],[-79.4789,-2.6425],[-79.4838,-2.6503],[-79.4907,-2.6508],[-79.5009,-2.6485],[-79.5019,-2.6631],[-79.4956,-2.6706],[-79.4831,-2.6893],[-79.4883,-2.693],[-79.4883,-2.702],[-79.5031,-2.702],[-79.5061,-2.7049],[-79.516,-2.7056],[-79.5199,-2.7085],[-79.5177,-2.7189],[-79.5318,-2.733],[-79.5505,-2.7405],[-79.5609,-2.7394],[-79.5636,-2.7443],[-79.5691,-2.7463],[-79.5784,-2.7438],[-79.5804,-2.7461],[-79.5972,-2.7469],[-79.6208,-2.7535],[-79.6245,-2.7644],[-79.6212,-2.7676],[-79.6215,-2.7747],[-79.6163,-2.7766],[-79.6095,-2.7916],[-79.5862,-2.7943],[-79.5772,-2.7911],[-79.5579,-2.7887],[-79.5481,-2.7884],[-79.5393,-2.8072],[-79.5302,-2.8074],[-79.5265,-2.8117],[-79.5275,-2.8176],[-79.5338,-2.8249],[-79.5313,-2.8373],[-79.5335,-2.8469],[-79.5268,-2.8557],[-79.522,-2.8566],[-79.5157,-2.8725],[-79.5056,-2.8725],[-79.5024,-2.8828],[-79.5084,-2.8946],[-79.5036,-2.8969],[-79.4967,-2.895],[-79.4901,-2.8965],[-79.4798,-2.9039],[-79.4743,-2.9022],[-79.4626,-2.8861],[-79.4618,-2.8811],[-79.4495,-2.8763],[-79.4443,-2.8711],[-79.4325,-2.8666],[-79.4265,-2.8727],[-79.4199,-2.8745],[-79.4107,-2.8684],[-79.4041,-2.856],[-79.3931,-2.8502],[-79.3856,-2.8495],[-79.3771,-2.8524],[-79.3727,-2.861],[-79.3697,-2.8621],[-79.3539,-2.859],[-79.3424,-2.8537],[-79.3425,-2.846],[-79.3386,-2.8446],[-79.3322,-2.8474],[-79.3289,-2.8415],[-79.3209,-2.8456],[-79.3151,-2.8434],[-79.3113,-2.8453],[-79.305,-2.857],[-79.2995,-2.8527],[-79.289,-2.852],[-79.2862,-2.854]]]}},{"type":"Feature","properties":{"name":"Nulti","admin_level":8},"geometry":{"type":"Polygon","coordinates":[[[-78.8879,-2.8448],[-78.8901,-2.8467],[-78.8939,-2.8478],[-78.8941,-2.852],[-78.9013,-2.8571],[-78.9029,-2.8567],[-78.9076,-2.8598],[-78.9206,-2.8636],[-78.9292,-2.8629],[-78.9352,-2.8672],[-78.9403,-2.8754],[-78.9305,-2.8756],[-78.922,-2.8822],[-78.9179,-2.8793],[-78.9109,-2.8845],[-78.9016,-2.8877],[-78.8996,-2.8833],[-78.8916,-2.8902],[-78.8863,-2.8791],[-78.882,-2.8773],[-78.8765,-2.8707],[-78.8703,-2.8709],[-78.8565,-2.8683],[-78.8519,-2.8615],[-78.8482,-2.8525],[-78.8534,-2.852],[-78.8588,-2.8471],[-78.861,-2.841],[-78.8703,-2.8408],[-78.8735,-2.8381],[-78.8746,-2.8399],[-78.8878,-2.8419],[-78.8879,-2.8448]]]}},{"type":"Feature","properties":{"name":"Octavio Cordero Palacios","admin_level":8},"geometry":{"type":"Polygon","coordinates":[[[-78.9799,-2.7938],[-78.9705,-2.7928],[-78.9563,-2.8008],[-78.9473,-2.7971],[-78.9477,-2.786],[-78.947,-2.7811],[-78.9505,-2.7774],[-78.9533,-2.7686],[-78.9623,-2.762],[-78.9734,-2.7491],[-78.9816,-2.7467],[-78.9874,-2.7493],[-78.9936,-2.7491],[-78.9931,-2.7556],[-78.9879,-2.7636],[-78.9934,-2.7716],[-78.9937,-2.7828],[-78.9833,-2.7892],[-78.9799,-2.7938]]]}},{"type":"Feature","properties":{"name":"Paccha","admin_level":8},"geometry":{"type":"Polygon","coordinates":[[[-78.9403,-2.8754],[-78.9483,-2.8856],[-78.953,-2.8883],[-78.9623,-2.8957],[-78.963,-2.8972],[-78.9633,-2.9017],[-78.9605,-2.9036],[-78.9596,-2.9048],[-78.9575,-2.9117],[-78.9533,-2.908],[-78.9382,-2.9234],[-78.9337,-2.9291],[-78.9285,-2.9238],[-78.9265,-2.9201],[-78.9181,-2.9148],[-78.9169,-2.9099],[-78.8961,-2.9025],[-78.8933,-2.8968],[-78.8916,-2.8902],[-78.8996,-2.8833],[-78.9016,-2.8877],[-78.9109,-2.8845],[-78.9179,-2.8793],[-78.922,-2.8822],[-78.9305,-2.8756],[-78.9403,-2.8754]]]}},{"type":"Feature","properties":{"name":"Quingeo","admin_level":8},"geometry":{"type":"Polygon","coordinates":[[[-79.0001,-3.1387],[-78.9952,-3.137],[-78.9909,-3.1317],[-78.9868,-3.1341],[-78.9763,-3.1302],[-78.9625,-3.1189],[-78.9535,-3.1132],[-78.9415,-3.0961],[-78.9364,-3.094],[-78.9245,-3.0842],[-78.9239,-3.0805],[-78.9164,-3.0757],[-78.9041,-3.0722],[-78.8961,-3.0623],[-78.8966,-3.0556],[-78.8901,-3.0465],[-78.8775,-3.0382],[-78.8765,-3.0354],[-78.8818,-3.027],[-78.8803,-3.0196],[-78.8761,-3.0133],[-78.8798,-3.008],[-78.8876,-3.005],[-78.9006,-3.0039],[-78.9094,-2.996],[-78.9137,-2.9877],[-78.9166,-2.9866],[-78.9365,-2.987],[-78.9505,-2.9894],[-78.9512,-2.9906],[-78.9512,-2.9919],[-78.9532,-2.9958],[-78.957,-3.0148],[-78.9561,-3.0251],[-78.964,-3.0296],[-78.9678,-3.0422],[-78.9749,-3.0404],[-78.9781,-3.0444],[-78.9806,-3.0584],[-78.9788,-3.0637],[-78.9829,-3.0662],[-78.9919,-3.0767],[-78.9922,-3.0842],[-79.0006,-3.0862],[-78.9996,-3.0982],[-78.9967,-3.1124],[-78.9992,-3.1169],[-78.9986,-3.1254],[-79.0014,-3.1346],[-79.0001,-3.1387]]]}},{"type":"Feature","properties":{"name":"Ricaurte","admin_level":8},"geometry":{"type":"Polygon","coordinates":[[[-78.9596,-2.8349],[-78.9759,-2.8351],[-78.9734,-2.8392],[-78.9756,-2.8401],[-78.9788,-2.8397],[-78.9818,-2.8404],[-78.9823,-2.8425],[-78.9816,-2.845],[-78.9811,-2.8511],[-78.9796,-2.8573],[-78.9746,-2.8695],[-78.9711,-2.8736],[-78.9646,-2.878],[-78.9643,-2.8758],[-78.9635,-2.8746],[-78.9645,-2.8733],[-78.9626,-2.8704],[-78.961,-2.8709],[-78.96,-2.8727],[-78.9593,-2.8727],[-78.9575,-2.874],[-78.955,-2.8767],[-78.9497,-2.8768],[-78.9418,-2.8667],[-78.9407,-2.8656],[-78.9412,-2.8642],[-78.9375,-2.8599],[-78.946,-2.8586],[-78.9528,-2.852],[-78.9576,-2.8432],[-78.9596,-2.8349]]]}},{"type":"Feature","properties":{"name":"San Joaquín","admin_level":8},"geometry":{"type":"Polygon","coordinates":[[[-79.0496,-2.9005],[-79.0478,-2.9005],[-79.045,-2.9027],[-79.0411,-2.9042],[-79.0401,-2.9024],[-79.0406,-2.9001],[-79.0403,-2.8974],[-79.0406,-2.8972],[-79.04,-2.8964],[-79.0398,-2.8935],[-79.0455,-2.8912],[-79.0465,-2.8919],[-79.0493,-2.8903],[-79.0586,-2.8896],[-79.0664,-2.8871],[-79.0704,-2.8828],[-79.0711,-2.88],[-79.0696,-2.8791],[-79.0694,-2.8785],[-79.0713,-2.878],[-79.0829,-2.8691],[-79.0892,-2.8694],[-79.0979,-2.8667],[-79.1128,-2.8679],[-79.1148,-2.8709],[-79.1241,-2.8758],[-79.1306,-2.875],[-79.1411,-2.8762],[-79.1541,-2.8702],[-79.1677,-2.8712],[-79.1822,-2.8782],[-79.1867,-2.8822],[-79.2033,-2.8828],[-79.2165,-2.885],[-79.2243,-2.8612],[-79.2343,-2.8569],[-79.2407,-2.8423],[-79.2471,-2.841],[-79.2496,-2.837],[-79.2607,-2.831],[-79.2649,-2.8239],[-79.2677,-2.8248],[-79.2773,-2.8341],[-79.2787,-2.8384],[-79.2858,-2.8491],[-79.2862,-2.854],[-79.2877,-2.8588],[-79.289,-2.8785],[-79.2838,-2.8831],[-79.2808,-2.8917],[-79.2867,-2.897],[-79.2941,-2.9012],[-79.29,-2.9037],[-79.2852,-2.91],[-79.279,-2.9137],[-79.271,-2.9284],[-79.2622,-2.9351],[-79.2554,-2.935],[-79.2444,-2.9455],[-79.2426,-2.9511],[-79.2378,-2.9551],[-79.2329,-2.9509],[-79.2264,-2.9402],[-79.2213,-2.9421],[-79.2096,-2.9326],[-79.2025,-2.9337],[-79.1927,-2.9312],[-79.1819,-2.9357],[-79.1759,-2.9445],[-79.1664,-2.9509],[-79.1551,-2.951],[-79.1441,-2.9428],[-79.1383,-2.9348],[-79.1255,-2.9324],[-79.1208,-2.9368],[-79.1148,-2.9318],[-79.1077,-2.9289],[-79.0955,-2.9271],[-79.0826,-2.9174],[-79.0816,-2.9122],[-79.0744,-2.9066],[-79.0756,-2.8969],[-79.0668,-2.8966],[-79.0603,-2.9015],[-79.0546,-2.902],[-79.0496,-2.9005]]]}},{"type":"Feature","properties":{"name":"Santa Ana","admin_level":8},"geometry":{"type":"Polygon","coordinates":[[[-78.9285,-2.9238],[-78.9309,-2.9355],[-78.942,-2.9434],[-78.9407,-2.9603],[-78.9443,-2.9618],[-78.9443,-2.9688],[-78.9502,-2.9733],[-78.9522,-2.9816],[-78.9507,-2.9859],[-78.951,-2.9871],[-78.9505,-2.9894],[-78.9365,-2.987],[-78.9166,-2.9866],[-78.9137,-2.9877],[-78.9094,-2.996],[-78.9006,-3.0039],[-78.8876,-3.005],[-78.8858,-3.0019],[-78.8678,-3.0026],[-78.8667,-2.9985],[-78.8602,-2.9946],[-78.8677,-2.9901],[-78.8796,-2.9783],[-78.8876,-2.9776],[-78.8978,-2.9701],[-78.9028,-2.9612],[-78.9121,-2.9572],[-78.9162,-2.9437],[-78.9077,-2.9299],[-78.9092,-2.9242],[-78.9006,-2.9124],[-78.8961,-2.9025],[-78.9169,-2.9099],[-78.9181,-2.9148],[-78.9265,-2.9201],[-78.9285,-2.9238]]]}},{"type":"Feature","properties":{"name":"Sayausí","admin_level":8},"geometry":{"type":"Polygon","coordinates":[[[-79.1461,-2.732],[-79.1524,-2.7339],[-79.1632,-2.7305],[-79.1686,-2.7266],[-79.1732,-2.7192],[-79.1784,-2.7194],[-79.186,-2.7154],[-79.1905,-2.721],[-79.2033,-2.7194],[-79.2073,-2.7226],[-79.2148,-2.7227],[-79.2208,-2.7129],[-79.2253,-2.7105],[-79.2316,-2.7],[-79.2326,-2.6928],[-79.2386,-2.6855],[-79.2399,-2.6785],[-79.2434,-2.6758],[-79.2462,-2.6753],[-79.2454,-2.6871],[-79.2467,-2.6938],[-79.2424,-2.6993],[-79.2407,-2.7121],[-79.2444,-2.7192],[-79.2511,-2.7209],[-79.2582,-2.7313],[-79.2629,-2.7349],[-79.2629,-2.7434],[-79.2664,-2.7502],[-79.2778,-2.7541],[-79.2822,-2.7713],[-79.2863,-2.7778],[-79.2916,-2.7793],[-79.2921,-2.7834],[-79.3011,-2.7982],[-79.2986,-2.8015],[-79.2827,-2.8003],[-79.2798,-2.8118],[-79.2737,-2.822],[-79.2677,-2.8248],[-79.2649,-2.8239],[-79.2607,-2.831],[-79.2496,-2.837],[-79.2471,-2.841],[-79.2407,-2.8423],[-79.2343,-2.8569],[-79.2243,-2.8612],[-79.2165,-2.885],[-79.2033,-2.8828],[-79.1867,-2.8822],[-79.1822,-2.8782],[-79.1677,-2.8712],[-79.1541,-2.8702],[-79.1411,-2.8762],[-79.1306,-2.875],[-79.1241,-2.8758],[-79.1148,-2.8709],[-79.1128,-2.8679],[-79.0979,-2.8667],[-79.0892,-2.8694],[-79.0829,-2.8691],[-79.0713,-2.8779],[-79.0706,-2.8769],[-79.0681,-2.8777],[-79.0676,-2.8764],[-79.0584,-2.8782],[-79.0569,-2.8776],[-79.0556,-2.8778],[-79.0559,-2.877],[-79.0541,-2.8769],[-79.0525,-2.8762],[-79.0513,-2.8713],[-79.0521,-2.8668],[-79.054,-2.8655],[-79.0548,-2.8656],[-79.0553,-2.8641],[-79.0559,-2.8636],[-79.0556,-2.8605],[-79.0523,-2.8532],[-79.0405,-2.844],[-79.0411,-2.8308],[-79.0317,-2.819],[-79.0398,-2.8136],[-79.049,-2.8042],[-79.0563,-2.8035],[-79.0604,-2.7963],[-79.0653,-2.7945],[-79.0724,-2.784],[-79.0834,-2.7818],[-79.0892,-2.7743],[-79.0954,-2.7692],[-79.1039,-2.7559],[-79.1062,-2.746],[-79.109,-2.7418],[-79.115,-2.7427],[-79.124,-2.7398],[-79.1383,-2.7375],[-79.1411,-2.7342],[-79.1461,-2.732]]]}},{"type":"Feature","properties":{"name":"Sidcay","admin_level":8},"geometry":{"type":"Polygon","coordinates":[[[-78.9884,-2.8224],[-78.9868,-2.8262],[-78.9834,-2.8241],[-78.9829,-2.8243],[-78.9831,-2.8247],[-78.9821,-2.8264],[-78.9816,-2.8279],[-78.9818,-2.8298],[-78.9821,-2.8306],[-78.9846,-2.8328],[-78.9831,-2.8379],[-78.9819,-2.839],[-78.9819,-2.8403],[-78.9788,-2.8397],[-78.9756,-2.8401],[-78.9734,-2.8392],[-78.9759,-2.8351],[-78.9596,-2.8349],[-78.9565,-2.8308],[-78.9495,-2.8275],[-78.948,-2.8196],[-78.9473,-2.7971],[-78.9563,-2.8008],[-78.9705,-2.7928],[-78.9799,-2.7938],[-78.9849,-2.8064],[-78.9884,-2.8224]]]}},{"type":"Feature","properties":{"name":"Sinincay","admin_level":8},"geometry":{"type":"Polygon","coordinates":[[[-79.0317,-2.819],[-79.0411,-2.8308],[-79.0405,-2.8439],[-79.0391,-2.8456],[-79.0391,-2.8466],[-79.0401,-2.8477],[-79.0398,-2.85],[-79.0337,-2.8597],[-79.029,-2.8705],[-79.028,-2.8767],[-79.0245,-2.8792],[-79.0223,-2.8792],[-79.0164,-2.8778],[-79.0155,-2.8784],[-79.0119,-2.8787],[-79.0099,-2.8801],[-79.0074,-2.8803],[-79.0069,-2.8807],[-79.0064,-2.8802],[-79.006,-2.8809],[-79.0044,-2.8743],[-79.0074,-2.8687],[-79.006,-2.8671],[-79.005,-2.8665],[-79.0039,-2.8688],[-78.9977,-2.8709],[-78.9959,-2.8698],[-78.9936,-2.8699],[-78.9932,-2.8683],[-78.9934,-2.8667],[-78.9929,-2.8658],[-78.9967,-2.8517],[-78.9959,-2.8508],[-78.9959,-2.8489],[-78.9966,-2.8478],[-78.9961,-2.8481],[-78.9949,-2.8507],[-78.9942,-2.8507],[-78.9944,-2.8498],[-78.9919,-2.849],[-78.9914,-2.8484],[-78.9886,-2.8478],[-78.9924,-2.8417],[-78.9994,-2.8385],[-79.0119,-2.8275],[-79.0187,-2.8267],[-79.0317,-2.819]]]}},{"type":"Feature","properties":{"name":"Tarqui","admin_level":8},"geometry":{"type":"Polygon","coordinates":[[[-79.1749,-3.0096],[-79.1742,-3.0142],[-79.1762,-3.0198],[-79.1709,-3.0192],[-79.1611,-3.022],[-79.1551,-3.0209],[-79.131,-3.0286],[-79.1188,-3.0241],[-79.1133,-3.0241],[-79.1065,-3.0194],[-79.0999,-3.0199],[-79.0922,-3.0179],[-79.0876,-3.014],[-79.0734,-3.0113],[-79.0704,-3.0147],[-79.0608,-3.0173],[-79.0583,-3.0149],[-79.0515,-3.0217],[-79.0594,-3.0334],[-79.0518,-3.0393],[-79.0503,-3.0434],[-79.038,-3.0426],[-79.0327,-3.0376],[-79.0263,-3.037],[-79.0205,-3.0439],[-79.013,-3.0395],[-79.0034,-3.0424],[-78.9984,-3.0461],[-78.9941,-3.0437],[-78.9781,-3.0444],[-78.9749,-3.0404],[-78.9678,-3.0422],[-78.964,-3.0296],[-78.9561,-3.0251],[-78.957,-3.0148],[-78.9532,-2.9958],[-78.9512,-2.9919],[-78.9545,-2.9904],[-78.9618,-2.9778],[-78.9686,-2.9755],[-78.9739,-2.9774],[-78.9774,-2.9734],[-78.9871,-2.9721],[-78.9952,-2.9682],[-79.0031,-2.9659],[-79.0075,-2.9695],[-79.008,-2.9718],[-79.0137,-2.9691],[-79.0233,-2.969],[-79.0305,-2.9657],[-79.036,-2.9658],[-79.0431,-2.9752],[-79.0486,-2.9688],[-79.0488,-2.9644],[-79.0493,-2.962],[-79.0508,-2.9604],[-79.052,-2.9604],[-79.0545,-2.9576],[-79.0564,-2.9574],[-79.0598,-2.961],[-79.0598,-2.964],[-79.0658,-2.9638],[-79.0684,-2.9666],[-79.0729,-2.9667],[-79.0861,-2.9695],[-79.0887,-2.974],[-79.1014,-2.9813],[-79.1132,-2.9893],[-79.1177,-2.9886],[-79.129,-2.9915],[-79.1419,-2.9926],[-79.1463,-2.9962],[-79.1533,-2.9976],[-79.1672,-3.0069],[-79.1749,-3.0096]]]}},{"type":"Feature","properties":{"name":"Turi","admin_level":8},"geometry":{"type":"Polygon","coordinates":[[[-79.0493,-2.962],[-79.0488,-2.9644],[-79.0486,-2.9688],[-79.0431,-2.9752],[-79.036,-2.9658],[-79.0305,-2.9657],[-79.0233,-2.969],[-79.0137,-2.9691],[-79.008,-2.9718],[-79.0075,-2.9695],[-79.0037,-2.9665],[-79.0012,-2.9596],[-79.0007,-2.9551],[-78.9941,-2.9468],[-78.9927,-2.9363],[-78.9971,-2.931],[-78.9946,-2.928],[-78.9949,-2.9281],[-79.0045,-2.9235],[-79.0054,-2.9221],[-79.0114,-2.9201],[-79.0179,-2.921],[-79.0235,-2.9212],[-79.0373,-2.9246],[-79.0386,-2.9313],[-79.04,-2.9324],[-79.0395,-2.9338],[-79.04,-2.9357],[-79.0406,-2.9361],[-79.0416,-2.9353],[-79.045,-2.9384],[-79.0421,-2.9466],[-79.0456,-2.9488],[-79.049,-2.9563],[-79.0493,-2.962]]]}},{"type":"Feature","properties":{"name":"El Valle","admin_level":8},"geometry":{"type":"Polygon","coordinates":[[[-78.9601,-2.9043],[-78.9626,-2.9044],[-78.9641,-2.9075],[-78.966,-2.9095],[-78.9665,-2.911],[-78.9723,-2.9141],[-78.9793,-2.9146],[-78.9839,-2.9165],[-78.9891,-2.9219],[-78.9909,-2.9249],[-78.9942,-2.9275],[-78.9971,-2.931],[-78.9927,-2.9363],[-78.9941,-2.9468],[-79.0007,-2.9551],[-79.0012,-2.9596],[-79.0037,-2.9665],[-79.0031,-2.9659],[-78.9952,-2.9682],[-78.9871,-2.9721],[-78.9774,-2.9734],[-78.9739,-2.9774],[-78.9686,-2.9755],[-78.9618,-2.9778],[-78.9545,-2.9904],[-78.9512,-2.9919],[-78.9512,-2.9906],[-78.9505,-2.9894],[-78.951,-2.9871],[-78.9507,-2.9859],[-78.9522,-2.9816],[-78.9502,-2.9733],[-78.9443,-2.9688],[-78.9443,-2.9618],[-78.9407,-2.9603],[-78.942,-2.9434],[-78.9309,-2.9355],[-78.9285,-2.9238],[-78.9337,-2.9291],[-78.9382,-2.9234],[-78.9533,-2.908],[-78.9575,-2.9117],[-78.9596,-2.9048],[-78.9601,-2.9043]]]}},{"type":"Feature","properties":{"name":"Victoria del Portete","admin_level":8},"geometry":{"type":"Polygon","coordinates":[[[-79.2356,-3.0626],[-79.2279,-3.0653],[-79.2128,-3.065],[-79.2118,-3.0707],[-79.2045,-3.0771],[-79.2033,-3.0809],[-79.196,-3.0826],[-79.183,-3.0919],[-79.1719,-3.1033],[-79.1528,-3.1114],[-79.1434,-3.117],[-79.1378,-3.1138],[-79.125,-3.1099],[-79.1063,-3.1076],[-79.0989,-3.1118],[-79.0964,-3.119],[-79.0889,-3.1291],[-79.0834,-3.1387],[-79.0764,-3.1395],[-79.0623,-3.1343],[-79.0593,-3.1347],[-79.0556,-3.1528],[-79.043,-3.1397],[-79.0385,-3.1314],[-79.0372,-3.1193],[-79.0411,-3.1142],[-79.0396,-3.1002],[-79.0367,-3.0958],[-79.028,-3.0894],[-79.0303,-3.0772],[-79.0388,-3.0677],[-79.0445,-3.058],[-79.0554,-3.0477],[-79.0518,-3.0393],[-79.0594,-3.0334],[-79.0515,-3.0217],[-79.0583,-3.0149],[-79.0608,-3.0173],[-79.0704,-3.0147],[-79.0734,-3.0113],[-79.0876,-3.014],[-79.0922,-3.0179],[-79.0999,-3.0199],[-79.1065,-3.0194],[-79.1133,-3.0241],[-79.1188,-3.0241],[-79.131,-3.0286],[-79.1551,-3.0209],[-79.1611,-3.022],[-79.1709,-3.0192],[-79.1762,-3.0198],[-79.1742,-3.0142],[-79.1749,-3.0096],[-79.184,-3.014],[-79.1855,-3.0184],[-79.1907,-3.0223],[-79.1978,-3.0244],[-79.2096,-3.023],[-79.2148,-3.0206],[-79.2195,-3.0241],[-79.2226,-3.0367],[-79.2258,-3.0405],[-79.2273,-3.0468],[-79.2318,-3.0558],[-79.2328,-3.0587],[-79.2356,-3.0626]]]}},{"type":"Feature","properties":{"name":"Cuenca (zona urbana)","admin_level":8},"geometry":{"type":"Polygon","coordinates":[[[-78.9868,-2.8262],[-78.9854,-2.8344],[-78.9924,-2.8417],[-78.9886,-2.8478],[-78.9914,-2.8484],[-78.9919,-2.849],[-78.9944,-2.8498],[-78.9942,-2.8507],[-78.9949,-2.8507],[-78.9961,-2.8481],[-78.9966,-2.8478],[-78.9959,-2.8489],[-78.9959,-2.8508],[-78.9967,-2.8517],[-78.9929,-2.8658],[-78.9934,-2.8667],[-78.9932,-2.8683],[-78.9936,-2.8699],[-78.9959,-2.8698],[-78.9977,-2.8709],[-79.0039,-2.8688],[-79.005,-2.8665],[-79.006,-2.8671],[-79.0074,-2.8687],[-79.0044,-2.8743],[-79.006,-2.8809],[-79.0064,-2.8802],[-79.0069,-2.8807],[-79.0074,-2.8803],[-79.0099,-2.8801],[-79.0119,-2.8787],[-79.0155,-2.8784],[-79.0164,-2.8778],[-79.0223,-2.8792],[-79.0245,-2.8792],[-79.028,-2.8767],[-79.029,-2.8705],[-79.0337,-2.8597],[-79.0398,-2.85],[-79.0401,-2.8477],[-79.0391,-2.8466],[-79.0391,-2.8456],[-79.0405,-2.8439],[-79.0523,-2.8532],[-79.0549,-2.8587],[-79.0556,-2.8605],[-79.0559,-2.8636],[-79.0553,-2.8641],[-79.0548,-2.8656],[-79.054,-2.8655],[-79.0521,-2.8668],[-79.0513,-2.8713],[-79.0525,-2.8762],[-79.0541,-2.8769],[-79.0559,-2.877],[-79.0556,-2.8778],[-79.0569,-2.8776],[-79.0584,-2.8782],[-79.0676,-2.8764],[-79.0681,-2.8777],[-79.0706,-2.8769],[-79.0713,-2.8779],[-79.0693,-2.8787],[-79.0711,-2.88],[-79.0704,-2.8828],[-79.0664,-2.8871],[-79.0586,-2.8896],[-79.0493,-2.8903],[-79.0465,-2.8919],[-79.0455,-2.8912],[-79.0398,-2.8935],[-79.04,-2.8964],[-79.0406,-2.8972],[-79.0403,-2.8974],[-79.0406,-2.8981],[-79.0403,-2.8984],[-79.0406,-2.9001],[-79.0403,-2.9032],[-79.0413,-2.9043],[-79.045,-2.9027],[-79.0478,-2.9005],[-79.0496,-2.9005],[-79.0508,-2.9043],[-79.047,-2.9051],[-79.0488,-2.9098],[-79.0495,-2.9126],[-79.0493,-2.9142],[-79.0501,-2.9145],[-79.0496,-2.9163],[-79.0551,-2.9165],[-79.0558,-2.9182],[-79.0554,-2.9184],[-79.0574,-2.9203],[-79.0563,-2.9214],[-79.0566,-2.9256],[-79.0561,-2.9272],[-79.0521,-2.9326],[-79.0508,-2.9329],[-79.0483,-2.9352],[-79.0453,-2.9351],[-79.0443,-2.9334],[-79.0405,-2.936],[-79.04,-2.9357],[-79.0395,-2.9338],[-79.04,-2.9324],[-79.0386,-2.9313],[-79.0373,-2.9246],[-79.0235,-2.9212],[-79.0179,-2.921],[-79.0114,-2.9201],[-79.0054,-2.9221],[-79.0045,-2.9235],[-78.9949,-2.9281],[-78.9946,-2.928],[-78.9909,-2.9249],[-78.9891,-2.9219],[-78.9839,-2.9165],[-78.9793,-2.9146],[-78.9723,-2.9141],[-78.9665,-2.911],[-78.966,-2.9095],[-78.9641,-2.9075],[-78.9626,-2.9044],[-78.9601,-2.9043],[-78.9605,-2.9036],[-78.9633,-2.9017],[-78.9628,-2.8963],[-78.9615,-2.8948],[-78.953,-2.8883],[-78.9483,-2.8856],[-78.9407,-2.8762],[-78.9352,-2.8672],[-78.9292,-2.8629],[-78.9206,-2.8636],[-78.9076,-2.8598],[-78.9029,-2.8567],[-78.9013,-2.8571],[-78.8941,-2.852],[-78.8939,-2.8478],[-78.8901,-2.8467],[-78.8879,-2.8449],[-78.8918,-2.8458],[-78.8919,-2.8447],[-78.8991,-2.8449],[-78.9056,-2.8441],[-78.9081,-2.8444],[-78.9121,-2.846],[-78.9156,-2.8469],[-78.931,-2.8574],[-78.9325,-2.8572],[-78.9375,-2.8599],[-78.9412,-2.8642],[-78.9407,-2.8656],[-78.9418,-2.8667],[-78.9497,-2.8768],[-78.955,-2.8767],[-78.9575,-2.874],[-78.9593,-2.8727],[-78.96,-2.8727],[-78.961,-2.8709],[-78.9626,-2.8704],[-78.9645,-2.8733],[-78.9635,-2.8746],[-78.9643,-2.8758],[-78.9646,-2.878],[-78.9711,-2.8736],[-78.9746,-2.8695],[-78.9796,-2.8573],[-78.9811,-2.8511],[-78.9816,-2.845],[-78.9823,-2.8426],[-78.9818,-2.8404],[-78.9819,-2.839],[-78.9831,-2.8379],[-78.9846,-2.8328],[-78.9821,-2.8306],[-78.9816,-2.8279],[-78.9831,-2.8247],[-78.9829,-2.8243],[-78.9834,-2.8241],[-78.9868,-2.8262]]]}}]};
+const ZL=11,tipLow=L.tooltip({className:'zn zh',direction:'top',offset:[0,-6]}),zlow=()=>map.getContainer().classList.toggle('zlow',map.getZoom()<ZL);map.on('zoomend',zlow);
+function mkLayer(arr,base){
+  return L.geoJSON({type:'FeatureCollection',features:arr},{
+    style:ft=>style(idx(ft.properties.name),ft.properties.fill?tint(ft.properties.fill):base),
+    onEachFeature:(ft,l)=>{const i=idx(ft.properties.name);
+      if(i<0){if(ft.properties.name)l.bindTooltip(ft.properties.name,{sticky:true});return}
+      paths[i]=l;
+      l.bindTooltip(`<b>${N[i]}</b>`,{permanent:true,direction:'center',className:'zn'});
+      l.on({click:()=>pick(i),mouseover:e=>{l.setStyle({weight:3,color:'#06b6d4'});if(map.getZoom()<ZL)tipLow.setContent(`<b>${N[i]}</b>`).setLatLng(e.latlng).addTo(map)},mousemove:e=>tipLow.setLatLng(e.latlng),mouseout:()=>{l.setStyle(style(i));map.removeLayer(tipLow)}});}}).addTo(map)}
+function draw(fc){
+  const fe=fc.features.filter(g=>/Polygon/.test(g.geometry?.type)),lv=x=>+(x.properties.admin_level||8);
+  const cant=mkLayer(fe.filter(x=>lv(x)<=6),'#d6ecfa');mkLayer(fe.filter(x=>lv(x)>6),'#e3f2fc');
+  home=L.geoJSON({type:'FeatureCollection',features:fe.filter(x=>lv(x)<=6&&['Cuenca','Santa Isabel'].includes(x.properties.name))}).getBounds();map.fitBounds(home);zlow();ld.style.display='none';
+  const miss=N.filter((_,i)=>!paths[i]);if(miss.length){MISS='Cargando el límite de: '+miss.join(', ')+'…';if(sel===null)panel()}
+}
+/* El Batán (parroquia urbana) no viene en esa base: se descarga su límite real de OpenStreetMap */
+const enCuenca=g=>{const c=[];(function f(a){typeof a[0]==='number'?c.push(a):a.forEach(f)})(g.coordinates);return c.length&&c.every(([x,y])=>x>-79.2&&x<-78.9&&y>-3.1&&y<-2.8)};
+async function batan(){
+  const ok=f=>f&&/Polygon/.test(f.geometry?.type)&&enCuenca(f.geometry);
+  const add=f=>{mkLayer([{type:'Feature',properties:{name:'El Batán',admin_level:8},geometry:f.geometry}]);paths[0]&&paths[0].bringToFront();MISS='';if(sel===null)panel()};
+  const tm=ms=>{const ac=new AbortController();setTimeout(()=>ac.abort(),ms);return ac.signal};
+  const SRC=['https://raw.githubusercontent.com/wf-farez/poblacion-cuenca/main/raw/parraquias_urbanas.geojson','https://raw.githubusercontent.com/wf-farez/poblacion-cuenca/main/public/data/limites.geojson'];
+  const isB=f=>f&&f.properties&&Object.values(f.properties).some(v=>typeof v==='string'&&norm(v)==='el batan');
+  for(const u of SRC){try{const r=await fetch(u,{signal:tm(15000)}),j=await r.json();const f=(j.features||[]).find(x=>isB(x)&&ok(x));if(f)return add(f)}catch(e){}}
+  try{const r=await fetch('https://nominatim.openstreetmap.org/search?format=geojson&polygon_geojson=1&limit=5&q='+encodeURIComponent('El Batán, Cuenca, Ecuador'),{signal:tm(20000)});
+    const f=(await r.json()).features.find(ok);if(f)return add(f)}catch(e){}
+  try{const q='[out:json][timeout:30];rel["boundary"="administrative"]["name"~"Bat[aá]n"](-3.1,-79.2,-2.8,-78.9);out geom;';
+    const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:'data='+encodeURIComponent(q),signal:tm(30000)});
+    const f=osmtogeojson(await r.json()).features.find(ok);if(f)return add(f)}catch(e){}
+  fbBatan()
+}
+function fbBatan(){if(paths[0])return;
+ const poly=[[-79.0285,-2.9030],[-79.0245,-2.9005],[-79.0185,-2.9012],[-79.0135,-2.9040],[-79.0140,-2.9075],[-79.0190,-2.9095],[-79.0250,-2.9090],[-79.0290,-2.9065]];poly.push(poly[0]);
+ mkLayer([{type:'Feature',properties:{name:'El Batán',admin_level:8},geometry:{type:'Polygon',coordinates:[poly]}}]);
+ if(paths[0]){paths[0].setStyle({dashArray:'7 5'});paths[0].bringToFront()}
+ MISS='El Batán: no se pudo descargar su límite oficial, así que se dibuja una forma aproximada (borde punteado) junto al río Tomebamba. Con internet completo se carga el polígono real.';if(sel===null)panel();renderSect()}
+function cargar(){draw(GEO);batan()}
+function leer(file){const r=new FileReader();r.onload=()=>draw(JSON.parse(r.result));r.readAsText(file)}
+
+/* ===== Panel ===== */
+const side=document.getElementById('side');let ch={};
+function pick(i){sel=i;Object.entries(paths).forEach(([k,l])=>{l.setStyle(style(+k));if(+k===i)l.bringToFront()});
+  if(i!==null&&paths[i])map.flyToBounds(paths[i].getBounds(),{padding:[80,80],maxZoom:12,duration:.9});else if(home)map.flyToBounds(home,{duration:.9});renderSect();panel();if(window.setCxParish)window.setCxParish(i)}
+const ctr={id:'ctr',afterDraw(c){const a=c.chartArea,x=c.ctx;x.save();x.fillStyle='#0c4a6e';x.font='700 16px Segoe UI';x.textAlign='center';x.textBaseline='middle';x.fillText(c.options.plugins.ctr?.t||'',(a.left+a.right)/2,(a.top+a.bottom)/2);x.restore()}};
+const dn=(id,v,l1,l2)=>mkc(id,{type:'doughnut',plugins:[ctr],data:{labels:[l1,l2],datasets:[{data:[+v.toFixed(0),100-v.toFixed(0)],backgroundColor:['#0284c7','#d9eefb'],borderWidth:0,hoverOffset:6}]},options:{cutout:'70%',maintainAspectRatio:false,plugins:{legend:{display:false},ctr:{t:f(v,0)+'%'},tooltip:{callbacks:{label:c=>' '+c.label+': '+c.raw+'%'}}}}});
+function mkc(id,cfg){ch[id]?.destroy();ch[id]=new Chart(document.getElementById(id),cfg)}
+function anim(){document.querySelectorAll('[data-v]').forEach(e=>{const v=+e.dataset.v,d=+(e.dataset.d||0),p=e.dataset.p||'',s=e.dataset.s||'',t0=performance.now();
+  (function t(n){const k=Math.min(1,(n-t0)/700),x=v*(1-Math.pow(1-k,3));e.textContent=p+f(x,d)+s;if(k<1)requestAnimationFrame(t)})(t0)});
+  requestAnimationFrame(()=>document.querySelectorAll('.bar i').forEach(b=>b.style.width=b.dataset.w+'%'))}
+const WL=[['p','💰 Precio bajo'],['s','🚰 Servicios básicos'],['f','⛰️ Terreno plano'],['c','🧘 Precios estables']];
+const wt=()=>W.p+W.s+W.f+W.c,pct=k=>wt()?Math.round(100*W[k]/wt()):0;
+const notaPeso=()=>wt()?`Puntaje = ${pct('p')}% precio bajo + ${pct('s')}% servicios básicos + ${pct('f')}% terreno plano + ${pct('c')}% baja dispersión.`:'Sube al menos un deslizador para calcular el puntaje.';
+const fcount=()=>RF.length?`Mostrando <b>${RF.length}</b> de ${R.length} terrenos${RF.length<R.length?' · 🔎 filtros activos':''}`:'⚠️ Ningún terreno cumple tus filtros. Amplía el rango o quita alguno.';
+function recHTML(){if(!act.length)return '⚠️ Ningún terreno cumple tus filtros. Amplía el rango o quita alguno.';
+ const pool=act.filter(i=>S[i].n>=3),est=[...(pool.length?pool:act)].sort((a,b)=>S[a].cv-S[b].cv)[0];
+ return `⭐ <b>Mejor puntaje:</b> ${N[best]}<br>💰 <b>Más barata:</b> ${N[byMd[0]]} (${$(S[byMd[0]].md)}/m²)<br>🧘 <b>Más estable:</b> ${N[est]} (CV ${f(S[est].cv,0)}%)`+(act.some(i=>S[i].n<5)?'<br><small>⚠️ Algunas zonas tienen muy pocos terrenos con estos filtros: toma sus cifras con cuidado.</small>':'')}
+function rankHTML(inst){if(!act.length)return '<p class="n">Sin resultados con los filtros actuales.</p>';const o=[...act].sort((a,b)=>sc[b]-sc[a]);
+ return `<table><tr><th>Zona</th><th>Mediana $/m²</th><th>CV %</th><th>Puntaje</th></tr>`+
+ o.map((i,j)=>`<tr class="r" onclick="pick(${i})"><td><b>${j+1}. ${N[i]}</b> <small>· ${S[i].n} terr.${S[i].n<3?' ⚠️ pocos datos':''}</small><div class="bar"><i data-w="${sc[i].toFixed(0)}"${inst?` style="width:${sc[i].toFixed(0)}%"`:''}></i></div></td><td>${$(S[i].md)}</td><td>${f(S[i].cv,0)}</td><td><b>${f(sc[i],0)}</b></td></tr>`).join('')+
+ `</table><p class="n" style="margin-top:8px">${notaPeso()}</p>`}
+function aplicar(){compute();recalc();const e=id=>document.getElementById(id);
+ if(e('fcount'))e('fcount').innerHTML=fcount();
+ if(e('recBox'))e('recBox').innerHTML=recHTML();
+ if(e('rkBox'))e('rkBox').innerHTML=rankHTML(true);
+ if(sel===null&&ch.p0){ch.p0.data.datasets[0].data=G.map(x=>x.length);ch.p0.update()}
+ Object.entries(paths).forEach(([k,l])=>l.setStyle(style(+k)));
+ if(e('lgmn'))e('lgmn').textContent=$(mn)+' · más barata';if(e('lgmx'))e('lgmx').textContent=$(mx)+' · más cara';renderSect()}
+function setF(k,v){F[k]=v;aplicar()}
+function resetF(){Object.assign(F,{pmin:'',pmax:'',mmin:'',plano:false,serv:false,alc:false,urb:false});aplicar();panel()}
+function setW(k,v){W[k]=+v;recalc();WL.forEach(([x])=>{const e=document.getElementById('wv_'+x);if(e)e.textContent=pct(x)+'%'});
+ const a=document.getElementById('recBox'),b=document.getElementById('rkBox');if(a)a.innerHTML=recHTML();if(b)b.innerHTML=rankHTML(true)}
+function resetW(){Object.assign(W,WD);recalc();panel()}
+function panel(){
+ if(sel===null){
+  side.innerHTML=`<div class="hero"><h1>Terrenos en Azuay y Cuenca, ¿Cuál comprar?</h1><p>Compara precio, servicios y estabilidad, y decide con datos</p></div>
+  <div class="card"><h2>CÓMO USAR EL PANEL</h2><div class="steps"><b>1</b>Mira los colores: <i>claro = más barata, oscuro = más cara</i><br><b>2</b>Ajusta qué te importa y filtra los terrenos: el ranking cambia al instante<br><b>3</b>Haz clic en una zona con nombre<br><b>4</b>Lee los gráficos y las medidas de dispersión</div></div>
+  <div class="card"><h2>RECOMENDACIÓN</h2><div class="best" id="recBox">${recHTML()}</div></div>
+  <div class="card"><h2>⚖️ AJUSTA QUÉ TE IMPORTA</h2><small>Mueve los deslizadores: el ranking se recalcula al instante.</small>${WL.map(([k,t])=>`<div class="wr"><label>${t}<b id="wv_${k}">${pct(k)}%</b></label><input type="range" min="0" max="100" step="5" value="${W[k]}" oninput="setW('${k}',this.value)"></div>`).join('')}<button onclick="resetW()">Restablecer pesos</button></div>
+  <div class="card"><h2>🔎 FILTRA LOS TERRENOS</h2><small id="fcount">${fcount()}</small>
+  <div class="fg"><label>Precio mín. ($/m²)<input type="number" min="0" value="${F.pmin}" oninput="setF('pmin',this.value)"></label><label>Precio máx. ($/m²)<input type="number" min="0" value="${F.pmax}" oninput="setF('pmax',this.value)"></label><label style="grid-column:1/-1">Metraje mínimo (m²)<input type="number" min="0" value="${F.mmin}" oninput="setF('mmin',this.value)"></label></div>
+  <div class="fk"><label><input type="checkbox" ${F.plano?'checked':''} onchange="setF('plano',this.checked)">Solo terrenos planos</label><label><input type="checkbox" ${F.serv?'checked':''} onchange="setF('serv',this.checked)">Con servicios básicos</label><label><input type="checkbox" ${F.alc?'checked':''} onchange="setF('alc',this.checked)">Con alcantarillado</label><label><input type="checkbox" ${F.urb?'checked':''} onchange="setF('urb',this.checked)">Solo urbanos</label></div>
+  <button onclick="resetF()">Quitar filtros</button></div>
+  <div class="card"><h2>RANKING · toca una fila</h2><div id="rkBox">${rankHTML()}</div></div>
+  <div class="card"><h2>TERRENOS ANALIZADOS POR ZONA</h2><div class="dc"><canvas id="p0"></canvas></div></div>${MISS?`<p class="n">${MISS}</p>`:''}`;
+  mkc('p0',{type:'doughnut',data:{labels:N,datasets:[{data:G.map(x=>x.length),backgroundColor:['#0c4a6e','#0369a1','#0284c7','#38bdf8','#7dd3fc','#bae6fd','#67e8f9'],borderWidth:2,borderColor:'#fff',hoverOffset:10}]},options:{cutout:'55%',maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{boxWidth:12,usePointStyle:true,font:{size:11}}}}}});
+  anim();return}
+ if(!G[sel].length){side.innerHTML=`<div class="hero"><h1>${N[sel]}</h1><p>Sin terrenos con los filtros actuales</p><button onclick="pick(null)" style="margin-top:10px">← Volver al ranking</button></div><div class="card"><p class="n">Ningún terreno de esta zona cumple tus filtros.</p><button onclick="resetF()">Quitar filtros</button></div>`;return}
+ const s=S[sel],g=G[sel],[pt,pcl]=precio(sel),[et,ecl]=estab(sel);
+ const E=[['Desviación estándar','sd','Qué tanto se alejan los precios de la media'],['Varianza','va','Desviación al cuadrado (USD²)'],['Coef. de variación %','cv','Desv./media: menor = más estable'],['Mínimo','mn','Terreno más barato'],['Máximo','mx','Terreno más caro'],['Q1 (25%)','q1','El 25% cuesta menos que esto'],['Q3 (75%)','q3','El 75% cuesta menos que esto'],['IQR','iqr','Ancho del 50% central de precios'],['Asimetría','sk','Mayor a 0: pocos terrenos muy caros']];
+ side.innerHTML=`<div class="hero"><h1>${N[sel]}</h1><p>${sel===4?'Cantón':'Parroquia de Cuenca'} · ${s.n} terrenos analizados${RF.length<R.length?` · 🔎 con filtros (${RF.length} de ${R.length})`:''}</p><p style="font-weight:700;font-size:14px;margin-top:10px">${veredicto(sel).charAt(0).toUpperCase()+veredicto(sel).slice(1)}</p><button onclick="pick(null)" style="margin-top:10px">← Volver al ranking</button></div>
+ <div class="card"><span class="tag ${pcl}">💰 ${pt}</span><span class="tag ${ecl}">🧘 ${et}</span><span class="tag">⭐ Puntaje ${f(sc[sel],0)}/100</span>
+ <div class="k" style="margin-top:8px"><div><b data-v="${s.md}" data-p="$" data-d="2"></b><small>Mediana por m²</small></div><div><b data-v="${s.mu}" data-p="$" data-d="2"></b><small>Media por m²</small></div>
+ <div><b data-v="${mean(g.map(r=>r.m))}" data-s=" m²"></b><small>Metraje medio</small></div><div><b data-v="${mean(g.map(r=>r.v))}" data-p="$"></b><small>Valor medio del terreno</small></div></div></div>
+ <div class="card"><h2>EN UN VISTAZO</h2><div class="d3"><div><canvas id="d1"></canvas><small>Urbano</small></div><div><canvas id="d2"></canvas><small>Con servicios</small></div><div><canvas id="d3"></canvas><small>Terreno plano</small></div></div></div>
+ <div class="card"><h2>LECTURA RÁPIDA</h2><div class="lectura">${s.n<3?'⚠️ Hay muy pocos terrenos con estos filtros; estas cifras no son confiables. ':''}La mitad de los terrenos cuesta entre <b>${$(s.q1)}</b> y <b>${$(s.q3)}</b> por m². ${s.mu>s.md*1.2?'La media está inflada por unos pocos terrenos muy caros: confía más en la mediana.':'La media y la mediana son parecidas: precios más parejos.'} ${s.cv<50?'Los precios son bastante homogéneos.':'Los precios varían mucho, conviene comparar terreno por terreno.'}</div></div>
+ <div class="card"><h2>PERFIL DE LOS TERRENOS (%)</h2><div class="c"><canvas id="a"></canvas></div></div>
+ <div class="card"><h2>CUÁNTOS TERRENOS HAY POR PRECIO ($/m²)</h2><div class="c"><canvas id="b"></canvas></div></div>
+ <div class="card"><h2>MEDIDAS DE DISPERSIÓN · valor por m²</h2><table><tr><th></th><th>${N[sel]}</th><th>Total</th></tr>`+
+ E.map(([t,k,e])=>`<tr><td>${t}<br><small>${e}</small></td><td>${f(s[k])}</td><td>${f(ALL[k])}</td></tr>`).join('')+`</table></div>`;
+ const gr=document.getElementById('a').getContext('2d').createLinearGradient(0,0,300,0);gr.addColorStop(0,'#7dd3fc');gr.addColorStop(1,'#06b6d4');
+ mkc('a',{type:'bar',data:{labels:['Urbano','Serv. básicos','Alcantarillado','Plano'],datasets:[{data:['u','s','a','f'].map(k=>+pc(g,k).toFixed(0)),backgroundColor:gr,borderRadius:8}]},options:{indexAxis:'y',maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{max:100,grid:{color:'#e0f2fe'}},y:{grid:{display:false}}}}});
+ const B=[0,25,50,75,100,150,200,300,500,1e9];
+ mkc('b',{type:'bar',data:{labels:B.slice(0,-1).map((e,j)=>j==8?'500+':e+'-'+B[j+1]),datasets:[{data:B.slice(0,-1).map((e,j)=>g.filter(r=>r.x>=e&&r.x<B[j+1]).length),backgroundColor:'#38bdf8',borderRadius:6}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{grid:{color:'#e0f2fe'}},x:{grid:{display:false}}}}});
+ dn('d1',pc(g,'u'),'Urbano','Rural');dn('d2',pc(g,'s'),'Con servicios','Sin servicios');dn('d3',pc(g,'f'),'Plano','Irregular');
+ anim();
+}
+const ld=document.getElementById('ld');panel();cargar();
+</script><!-- ===== Pestañas + vista "Dispersión y correlación" ===== -->
+<!-- ===== Barra de pestañas (aparece al salir de la carátula) ===== -->
+<div id="cxtabs" role="tablist">
+ <button type="button" data-tab="home" title="Inicio (carátula)"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9.5h13V10"/><path d="M10 19.5v-5h4v5"/></svg><span class="lb">Inicio</span></button>
+ <button type="button" data-tab="map" title="Mapa y ranking"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg><span class="lb">Mapa</span></button>
+ <button type="button" data-tab="cx" title="Dispersión y correlación"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7.5 15.5l4-5 3 3 5-7"/></svg><span class="lb">Dispersión</span></button>
+ <button type="button" data-tab="prompt" title="Prompt para la IA"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-4 3v-3H6a2 2 0 0 1-2-2z"/><path d="M9.5 9.5 8 11l1.5 1.5M14.5 9.5 16 11l-1.5 1.5"/></svg><span class="lb">Prompt</span></button>
+ <button type="button" data-tab="conc" title="Conclusiones"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg><span class="lb">Conclusiones</span></button>
+</div>
+
+<!-- ===== CARÁTULA ===== -->
+<section id="cover" class="on" aria-label="Carátula">
+ <div class="cvb a"></div><div class="cvb b"></div><div class="cvb c"></div>
+ <svg class="cvwave" viewBox="0 0 1440 220" preserveAspectRatio="none" aria-hidden="true">
+  <path opacity=".55" d="M0 150 C 180 90, 330 200, 520 140 S 900 70, 1100 130 S 1340 170, 1440 110"/>
+  <path opacity=".38" d="M0 172 C 200 120, 360 214, 560 160 S 920 96, 1120 152 S 1350 190, 1440 134"/>
+  <path opacity=".25" d="M0 194 C 220 150, 380 224, 590 182 S 940 124, 1140 172 S 1360 206, 1440 158"/>
+  <path opacity=".16" d="M0 214 C 240 176, 400 230, 620 202 S 960 150, 1160 192 S 1370 222, 1440 182"/>
+ </svg>
+ <div class="cvw">
+  <span class="cvchip">📊 Estadística Analítica</span>
+  <h1 class="cvt">Terrenos en Azuay y Cuenca, ¿Cuál comprar?</h1>
+  <div class="cvline"></div>
+  <div class="cvby">
+   <div><small>Realizado por</small><b>María Eduarda Ochoa Vélez</b></div>
+   <div><small>Asignatura</small><b>Estadística Analítica</b></div>
+  </div>
+  <div class="cvsum"><h2>¿PARA QUÉ SIRVE ESTA PÁGINA?</h2>
+   Esta página reúne <b id="cvN">195</b> terrenos de siete zonas de Cuenca y Azuay (El Batán, El Valle, Ricaurte, San Joaquín, Santa Isabel, Tarqui y Turi) y los analiza con estadística descriptiva: precio por m², medidas de dispersión, servicios básicos, alcantarillado, relieve y la correlación entre el metraje y el valor por m². Sirve para comparar las zonas en un mapa interactivo, ajustar tus prioridades y <b>decidir con datos qué terreno conviene comprar</b>.</div>
+  <div class="cvst">
+   <div><b id="cvN2">195</b><small>terrenos analizados</small></div>
+   <div><b>7</b><small>zonas comparadas</small></div>
+   <div><b>4</b><small>secciones para explorar</small></div>
+  </div>
+  <div class="cvmh">Menú · elige una pestaña</div>
+  <div class="cvm">
+   <button type="button" class="cvc" data-go="map" style="--g:linear-gradient(90deg,#38bdf8,#0284c7)"><span class="no">PESTAÑA 1</span><span class="ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6.5V20l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></span><h3>Mapa y ranking</h3><p>Compara las zonas por color, aplica filtros y pesos, y revisa precio, estabilidad y servicios de cada una.</p><span class="go">Abrir <i>→</i></span></button>
+   <button type="button" class="cvc" data-go="cx" style="--g:linear-gradient(90deg,#22d3ee,#0369a1)"><span class="no">PESTAÑA 2</span><span class="ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4v16h16"/><path d="M7.5 15.5l4-5 3 3 5-7"/></svg></span><h3>Dispersión y correlación</h3><p>Metraje vs valor por m²: covarianza, Pearson, R², recta de regresión y un modelo que puedes ajustar.</p><span class="go">Abrir <i>→</i></span></button>
+   <button type="button" class="cvc" data-go="prompt" style="--g:linear-gradient(90deg,#7dd3fc,#2563eb)"><span class="no">PESTAÑA 3</span><span class="ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-4 3v-3H6a2 2 0 0 1-2-2z"/><path d="M9.5 9.5 8 11l1.5 1.5M14.5 9.5 16 11l-1.5 1.5"/></svg></span><h3>Prompt para la IA</h3><p>El texto completo para pedirle a una IA que construya este sitio web. Lo seleccionas y lo copias.</p><span class="go">Abrir <i>→</i></span></button>
+   <button type="button" class="cvc" data-go="conc" style="--g:linear-gradient(90deg,#67e8f9,#0ea5e9)"><span class="no">PESTAÑA 4</span><span class="ic"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg></span><h3>Conclusiones</h3><p>Qué muestran los datos en cada variable y una conclusión general para decidir.</p><span class="go">Abrir <i>→</i></span></button>
+  </div>
+  <div class="cvf">Proyecto de Estadística Analítica · María Eduarda Ochoa Vélez</div>
+ </div>
+</section>
+
+<!-- ===== PESTAÑA: PROMPT ===== -->
+<section id="pgPrompt" class="pg" aria-label="Prompt">
+ <div class="pgh"><h1><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-6l-4 3v-3H6a2 2 0 0 1-2-2z"/><path d="M9.5 9.5 8 11l1.5 1.5M14.5 9.5 16 11l-1.5 1.5"/></svg> Prompt para pedirle a una IA que cree este sitio web</h1>
+  <p>Aquí está el texto completo que puedes darle a una IA para que construya esta página. Haz clic en <b>Copiar prompt</b> o selecciona el texto directamente.</p>
+  <span class="tag">Pestaña 3 de 4</span></div>
+ <div class="pgwrap">
+  <div class="card"><div class="pbar">
+    <button type="button" id="pCopy">📋 Copiar prompt</button>
+    <button type="button" class="alt" id="pSel">🖱️ Seleccionar todo</button>
+    <span class="ok" id="pOk">✔ ¡Copiado!</span>
+    <small id="pCount"></small></div>
+   <textarea id="promptTa" readonly spellcheck="false" aria-label="Texto del prompt"></textarea></div>
+  <div class="ptips">
+   <div><b>1 · Copia</b>Usa el botón o selecciona todo el texto con Ctrl + A dentro del cuadro y cópialo con Ctrl + C.</div>
+   <div><b>2 · Adjunta tus datos</b>El prompt pide a la IA usar tus datos reales (los 195 terrenos): pégalos o adjúntalos junto con el prompt.</div>
+   <div><b>3 · Ajusta</b>Puedes cambiar colores, pesos del puntaje o nombres de zonas antes de enviarlo.</div>
+  </div>
+ </div>
+</section>
+<script type="text/plain" id="promptSrc">
+Actúa como desarrollador web senior y especialista en estadística descriptiva. Crea UN SOLO archivo HTML (con el CSS y el JavaScript dentro del mismo archivo, sin frameworks ni compilación) para un proyecto de la asignatura Estadística Analítica, realizado por María Eduarda Ochoa Vélez. Idioma: español de Ecuador. Los números deben mostrarse con formato es-EC (coma decimal y punto de miles).
+
+═══ 1. TÍTULO Y OBJETIVO ═══
+Título de la página: "Terrenos en Azuay y Cuenca, ¿Cuál comprar?"
+Objetivo: ayudar a decidir en qué zona de Cuenca y Azuay conviene comprar un terreno, comparando el precio por m², la estabilidad de los precios (medidas de dispersión), los servicios básicos, el alcantarillado, el relieve plano y la ubicación urbana. Además, analizar si el tamaño del terreno se relaciona con su valor por m² (covarianza, correlación de Pearson y R²).
+
+═══ 2. LIBRERÍAS (por CDN) ═══
+- Leaflet 1.9.4 (mapa interactivo).
+- osmtogeojson 3.0.0-beta.5 (convertir datos de OpenStreetMap a GeoJSON).
+- Chart.js 4.4.1 (gráficos).
+No uses nada más: el 3D y los demás gráficos especiales se dibujan con canvas propio.
+
+═══ 3. DATOS ═══
+Usa EXACTAMENTE los datos reales que te entregue (no inventes ni modifiques datos). Son 195 terrenos en un arreglo D. Cada registro tiene este formato:
+[zona, metraje_m2, valor_total_USD, urbano, servicios, alcantarillado, plano]
+- zona: índice dentro de N = ["El Batán","El Valle","Ricaurte","San Joaquín","Santa Isabel","Tarqui","Turi"].
+- urbano, servicios, alcantarillado y plano valen 1 (sí) o 0 (no).
+- Valor por m² = valor_total / metraje.
+Estadísticos que debes programar tú mismo: media, mediana, cuartiles (interpolación lineal), desviación estándar muestral (n−1), varianza, coeficiente de variación (CV %), mínimo, máximo, IQR y asimetría.
+
+═══ 4. ESTRUCTURA GENERAL ═══
+La página tiene una CARÁTULA inicial y 4 PESTAÑAS:
+  Pestaña 1: Mapa y ranking
+  Pestaña 2: Dispersión y correlación
+  Pestaña 3: Prompt (este mismo texto, en un cuadro seleccionable con botón "Copiar prompt")
+  Pestaña 4: Conclusiones
+Fuera de la carátula debe haber una barra flotante compacta arriba a la derecha con iconos SVG propios dibujados con trazos (no emojis, para que se vean en cualquier dispositivo) para Inicio, Mapa, Dispersión, Prompt y Conclusiones; solo la pestaña activa muestra su nombre. En pantallas pequeñas la barra pasa a la parte inferior.
+
+═══ 5. CARÁTULA (pantalla de inicio) ═══
+- Título grande: "Terrenos en Azuay y Cuenca, ¿Cuál comprar?".
+- Texto "Realizado por María Eduarda Ochoa Vélez" y "Asignatura: Estadística Analítica".
+- Breve resumen de para qué sirve la página: reúne los terrenos de siete zonas, los analiza con estadística descriptiva y sirve para comparar zonas en un mapa, ajustar prioridades y decidir con datos qué terreno conviene comprar.
+- Tres indicadores: número de terrenos, número de zonas (7) y número de secciones (4).
+- Menú con 4 tarjetas grandes (una por pestaña) con icono, número de pestaña, título, descripción corta y flecha; al hacer clic abren la pestaña.
+- Fondo con degradado azul oscuro, halos de luz que flotan suavemente, cuadrícula tenue y líneas onduladas tipo curvas de nivel abajo. Tarjetas translúcidas (efecto vidrio) con animación de entrada escalonada y elevación al pasar el cursor.
+
+═══ 6. PESTAÑA 1 · MAPA Y RANKING ═══
+Pantalla dividida: mapa a la izquierda (50 %) y panel de análisis a la derecha (50 %, con scroll).
+MAPA
+- Capa base por defecto: Satélite (Esri World Imagery) oscurecida un poco con un filtro CSS (brightness .76, saturate 1.12) para que combine con el diseño azul, más una capa de nombres de lugares (Esri World_Boundaries_and_Places) en un pane propio. Otras capas seleccionables: Calles (Esri World Street Map), OpenStreetMap y Relieve (OpenTopoMap); al cambiar de fondo, los bordes y la transparencia de las zonas se ajustan solos.
+- Cuadro "Sectores" arriba a la derecha del mapa con un botón por cada uno de los 7 sectores (punto de color, mediana por m² o "sin datos") que selecciona la zona aunque su polígono sea pequeño o no haya cargado, y botón "Ver todos".
+- Límites reales (CONALI/INEC, simplificados) de los cantones de Azuay y de las parroquias urbanas y rurales de Cuenca, incrustados como GeoJSON dentro del archivo. El límite de El Batán no viene en esa base: intenta descargar su polígono real (GeoJSON de parroquias urbanas de Cuenca, Nominatim con polygon_geojson=1 y Overpass API) y, si ninguna fuente responde, dibuja un polígono aproximado con borde punteado junto al río Tomebamba, NUNCA un círculo: debe verse con forma de zona igual que las demás.
+- Cada zona con datos se colorea según la MEDIANA del valor por m² en una escala azul continua: celeste claro = más barata, azul oscuro = más cara (hsl(200,85%, de 84% a 32%)). Las zonas sin datos o sin terrenos tras filtrar se ven grises/tenues. Con leyenda abajo a la izquierda.
+- Etiqueta permanente con el nombre de cada zona (solo visible con zoom ≥ 11; con menos zoom, tooltip al pasar el cursor). Al hacer clic en una zona, el mapa vuela hasta ella y el panel muestra su detalle.
+PANEL (vista general)
+- Cómo usar el panel (4 pasos).
+- Recomendación: mejor puntaje, zona más barata y zona más estable (menor CV entre zonas con ≥ 3 terrenos).
+- Deslizadores de pesos: 💰 Precio bajo 40 %, 🚰 Servicios básicos 25 %, ⛰️ Terreno plano 20 %, 🧘 Precios estables 15 %, con botón restablecer. El ranking se recalcula al instante.
+- Filtros: precio mínimo y máximo ($/m²), metraje mínimo, y casillas "Solo terrenos planos", "Con servicios básicos", "Con alcantarillado", "Solo urbanos", con contador de terrenos mostrados y botón para quitar filtros.
+- Ranking clicable con barras. Puntaje (0–100) = 40 % × (1 − mediana normalizada min-max) + 25 % × % con servicios + 20 % × % planos + 15 % × (1 − CV normalizado min-max).
+- Gráfico de dona con el número de terrenos por zona.
+PANEL (vista de una zona)
+- Botón "← Volver al ranking", veredicto en una frase y etiquetas: precio (Económica / Precio medio / Cara, por tercios del ranking de medianas), estabilidad (según CV: < 50 % Estable, < 100 % Variable, ≥ 100 % Muy variable, "Pocos datos" si hay menos de 3 terrenos) y puntaje.
+- Tarjetas con números que se animan al aparecer: mediana por m², media por m², metraje medio y valor medio.
+- Tres donas: % urbano, % con servicios, % plano. Lectura rápida en lenguaje sencillo (rango Q1–Q3, si la media está inflada por pocos terrenos caros, si los precios son homogéneos).
+- Barras horizontales con el perfil (% urbano, servicios, alcantarillado, plano) e histograma de terrenos por rangos de $/m² (0–25, 25–50, 50–75, 75–100, 100–150, 150–200, 200–300, 300–500, 500+).
+- Tabla de medidas de dispersión de la zona frente al total: desviación estándar, varianza, CV %, mínimo, máximo, Q1, Q3, IQR y asimetría, cada una con una explicación corta.
+
+═══ 7. PESTAÑA 2 · DISPERSIÓN Y CORRELACIÓN ═══
+Relación entre el metraje (eje X, m²) y el valor por m² (eje Y, USD/m²).
+- Selector de parroquia ("Todas" o una de las 7; también cambia al hacer clic en el mapa).
+- Mínimos y máximos de X y de Y con deslizador en escala logarítmica + caja numérica sincronizadas. Botones: Restablecer, "Sin terrenos gigantes (≤ 5.000 m²)" y "Solo terrenos hasta 1.000 m²". Contador de terrenos analizados.
+- Diagrama de dispersión (Chart.js) con opciones: recta de regresión, medias (x̄, ȳ) y cuadrantes (verde = producto (x−x̄)(y−ȳ) positivo, rojo = negativo), colorear por zona y escala logarítmica solo visual. Tooltip con zona, metraje, $/m² y valor del terreno.
+- Resultados que se actualizan al instante: n, covarianza muestral, r de Pearson, R², x̄, ȳ, medidor visual de r entre −1 y +1, barra de R², lectura en palabras (|r| < 0,1 nula; < 0,3 débil; < 0,5 moderada; < 0,7 fuerte; ≥ 0,7 muy fuerte), avisos si hay pocos datos o terrenos gigantes, la recta valor/m² ≈ a + b × metraje y el código equivalente en R (cov, cor, cor^2).
+- Paso a paso con los datos actuales: promedios, covarianza, Pearson y R², mostrando las fórmulas con números.
+- Tabla con los 6 terrenos que más pesan en la covarianza.
+- Guía rápida: covarianza, Pearson, determinación y advertencia "correlación no es causalidad".
+- Modelo matemático ajustable: intercepto (a = θ₀) y pendiente (b = θ₁) con deslizadores y cajas numéricas, botón para usar la ecuación calculada con los datos y botón restablecer. Debajo, cuatro gráficos: curva del error cuadrático medio (ECM) según θ₀, curva del ECM según θ₁, ECM de tu modelo frente a la regresión de los datos según el tamaño de la muestra, y una superficie 3D del ECM(θ₀, θ₁) dibujada en canvas, que se rota arrastrando con el mouse (doble clic = vista inicial), con marcadores para tu modelo y para el mejor ajuste.
+
+═══ 8. PESTAÑA 3 · PROMPT ═══
+Un cuadro de texto de solo lectura, seleccionable, con tipografía monoespaciada sobre fondo azul oscuro, que contenga este mismo prompt; botones "Copiar prompt" (con aviso "¡Copiado!") y "Seleccionar todo"; contador de caracteres y tres consejos breves de uso.
+
+═══ 9. PESTAÑA 4 · CONCLUSIONES ═══
+Todo calculado con JavaScript a partir de los datos (no escrito a mano), de modo que si cambian los datos cambia el texto.
+- Indicadores superiores: terrenos, zona con mejor puntaje, zona más barata y r de Pearson.
+- Una tarjeta de conclusión por variable, cada una con barras por zona y un párrafo "Conclusión": (1) valor por m², (2) dispersión y estabilidad, (3) servicios básicos, (4) alcantarillado, (5) terreno plano, (6) urbano frente a rural, (7) metraje y correlación (r, R², covarianza, versión sin terrenos gigantes y versión en escala logarítmica), (8) ranking y puntaje.
+- Tabla resumen por zona (n, mediana, CV, % servicios, % alcantarillado, % plano, puntaje).
+- Una CONCLUSIÓN GENERAL destacada: zona recomendada según el puntaje, zona más económica, zona más estable, zona premium, qué hacer según la prioridad del comprador, y limitaciones (muestra desigual por zona, son precios de oferta, correlación no es causalidad, los pesos del puntaje son subjetivos).
+
+═══ 10. DISEÑO ═══
+- Paleta en tonos de azul: #082f49, #075985, #0284c7, #38bdf8, #bae6fd, #f0f9ff, con acentos cian (#06b6d4, #22d3ee). Verde, ámbar y rojo solo como semáforo (estable / variable / muy variable).
+- Fuente Segoe UI/Arial. Tarjetas blancas de bordes redondeados (16 px) con sombras azuladas suaves; títulos de sección en mayúsculas pequeñas con espaciado; botones en forma de píldora; animaciones suaves de entrada (fade + desplazamiento) y efectos al pasar el cursor.
+- Las pestañas nuevas llevan un encabezado en degradado azul oscuro → celeste con halos de luz.
+- Diseño adaptable (responsive): en móvil el mapa y el panel se apilan y la barra de pestañas pasa abajo. Respeta prefers-reduced-motion.
+
+═══ 11. ENTREGA ═══
+Entrégame únicamente el código HTML completo y funcional en un solo bloque de código, listo para guardar como archivo .html y abrir en el navegador. Si falta algo de información, pregúntame antes de inventar.
+</script>
+
+<!-- ===== PESTAÑA: CONCLUSIONES ===== -->
+<section id="pgConc" class="pg" aria-label="Conclusiones">
+ <div class="pgh"><h1><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l3 3 5-6"/></svg> Conclusiones: qué nos dicen los datos</h1>
+  <p>Una conclusión por cada variable analizada y, al final, una conclusión general para decidir dónde comprar. Todo se calcula automáticamente con los terrenos de la base de datos completa.</p>
+  <span class="tag">Pestaña 4 de 4</span></div>
+ <div class="pgwrap" id="concBody"></div>
+</section>
+
+<div id="cx">
+ <div class="hero"><h1>📈 Dispersión y correlación: metraje vs valor por m²</h1><p>¿Un terreno más grande es más barato (o más caro) por metro cuadrado? Cambia los mínimos y máximos y mira cómo se actualizan el gráfico, la covarianza, el coeficiente de Pearson y R².</p></div>
+ <div class="cxwrap">
+  <div class="cxA card"><h2>🎚️ 1 · ELIGE LA PARROQUIA Y LOS TERRENOS</h2>
+   <div class="cxv"><div class="cxvt">📍 Parroquia que deseas analizar</div>
+    <select id="cxParish" style="width:100%;padding:9px;border:1px solid var(--v4);border-radius:10px;color:var(--v1);background:#fff">
+     <option value="all">Todas las parroquias</option><option value="0">El Batán</option><option value="1">El Valle</option><option value="2">Ricaurte</option><option value="3">San Joaquín</option><option value="4">Santa Isabel</option><option value="5">Tarqui</option><option value="6">Turi</option>
+    </select><small>También puedes elegir una parroquia haciendo clic directamente en el mapa.</small></div>
+   <small>Mueve los deslizadores o escribe un número. Solo los terrenos dentro de los rangos se grafican y se usan en los cálculos.</small>
+   <div class="cxv"><div class="cxvt">📏 Metraje del terreno <small>(eje X · m²)</small></div>
+    <div class="cxrow"><label for="xminN">Mínimo</label><input type="number" id="xminN" min="0" step="any"><span>m²</span></div>
+    <input type="range" id="xminS" min="0" max="1000" step="1" value="0" aria-label="Metraje mínimo">
+    <div class="cxrow"><label for="xmaxN">Máximo</label><input type="number" id="xmaxN" min="0" step="any"><span>m²</span></div>
+    <input type="range" id="xmaxS" min="0" max="1000" step="1" value="1000" aria-label="Metraje máximo"></div>
+   <div class="cxv"><div class="cxvt">💰 Valor por m² <small>(eje Y · USD/m²)</small></div>
+    <div class="cxrow"><label for="yminN">Mínimo</label><input type="number" id="yminN" min="0" step="any"><span>$/m²</span></div>
+    <input type="range" id="yminS" min="0" max="1000" step="1" value="0" aria-label="Valor por m² mínimo">
+    <div class="cxrow"><label for="ymaxN">Máximo</label><input type="number" id="ymaxN" min="0" step="any"><span>$/m²</span></div>
+    <input type="range" id="ymaxS" min="0" max="1000" step="1" value="1000" aria-label="Valor por m² máximo"></div>
+   <small style="display:block;margin-top:8px">ℹ️ Los deslizadores avanzan en escala logarítmica: así puedes llegar con precisión tanto a los terrenos pequeños como a los gigantes.</small>
+   <div class="cxbtn"><button type="button" id="cxReset">↺ Restablecer</button><button type="button" class="alt" id="cxP1">✂️ Sin terrenos gigantes (≤ 5.000 m²)</button><button type="button" class="alt" id="cxP2">🏠 Solo terrenos hasta 1.000 m²</button></div>
+   <div class="best" id="cxcnt" style="margin-top:12px"></div>
+  </div>
+  <div class="cxB card"><h2>📊 2 · DIAGRAMA DE DISPERSIÓN</h2>
+   <div class="cxtg">
+    <label><input type="checkbox" id="cxreg" checked>Recta de regresión</label>
+    <label><input type="checkbox" id="cxquad" checked>Medias y cuadrantes</label>
+    <label><input type="checkbox" id="cxzone">Colorear por zona</label>
+    <label><input type="checkbox" id="cxlog">Escala logarítmica (solo para ver mejor)</label>
+   </div>
+   <div class="cxchart"><canvas id="cxch"></canvas></div>
+   <div class="card" style="margin-top:12px;background:#f0f9ff;box-shadow:none">
+    <h2>🧪 JUEGA CON TU MODELO MATEMÁTICO</h2><p class="n">Modifica la pendiente y el intercepto. La recta celeste cambiará en el gráfico; los puntos siguen siendo los datos reales.</p>
+    <div class="lectura" style="margin:8px 0"><b>Modelo:</b> <span class="cxm" id="cxEquation">y = a + bx</span><br><small>a = intercepto · b = pendiente · x = metraje · y = valor estimado por m²</small></div>
+    <div class="fg"><label>Intercepto (a), USD/m²<input type="number" id="cxA" step="any"></label><label>Pendiente (b)<input type="number" id="cxB" step="any"></label></div>
+    <div class="wr"><label><span>Intercepto (a)</span><b id="cxALabel"></b></label><input type="range" id="cxASlider" min="-1000" max="1000" step="1"></div>
+    <div class="wr"><label><span>Pendiente (b)</span><b id="cxBLabel"></b></label><input type="range" id="cxBSlider" min="-2" max="2" step="0.001"></div>
+    <div class="cxbtn"><button type="button" id="cxFit">↗ Usar ecuación calculada con los datos</button><button type="button" class="alt" id="cxModelReset">Restablecer modelo</button></div>
+    <div class="lectura" id="cxModelRead" style="margin-top:8px">Ajusta los valores para observar la recta.</div></div>
+   <div class="cxmodels">
+    <div class="cxmodelcard"><h3>📉 Curva del error según θ₀ (intercepto)</h3><div class="cxmodelchart"><canvas id="cxTheta0"></canvas></div><div class="cxmodelnote">Se modifica θ₀ y θ₁ permanece fijo en el valor que elegiste.</div></div>
+    <div class="cxmodelcard"><h3>📉 Curva del error según θ₁ (pendiente)</h3><div class="cxmodelchart"><canvas id="cxTheta1"></canvas></div><div class="cxmodelnote">Se modifica θ₁ y θ₀ permanece fijo en el valor que elegiste.</div></div>
+    <div class="cxmodelcard"><h3>🧮 Error cuadrático medio (ECM)</h3><div class="cxmodelchart"><canvas id="cxMSE"></canvas></div><div class="cxmodelnote">Compara el error del modelo que estás ajustando con el error de la regresión calculada con los datos.</div></div>
+    <div class="cxmodelcard"><h3>🧊 Superficie 3D: θ₀ y θ₁ juntos</h3><div class="cxmodelchart cxsurf"><canvas id="cxSurf"></canvas></div><div class="cxmodelnote">Une las dos curvas anteriores: cada punto de la superficie es el ECM de una pareja (θ₀, θ₁). <b>Arrastra</b> para rotarla (doble clic = vista inicial). ⚪ tu modelo · 🟢 mejor ajuste · línea azul oscuro: corte de θ₀ · línea ámbar: corte de θ₁.</div></div>
+   </div>
+   <div class="lectura" style="margin-top:10px"><b>Cómo leerlo:</b> cada punto es un terreno. Su posición horizontal es el <b>metraje</b> y la vertical el <b>valor por m²</b>. Las líneas punteadas son los promedios (x̄ e ȳ) y dividen el gráfico en 4 cuadrantes:<br>
+   <span class="tag g">🟩 Arriba-derecha y abajo-izquierda: el producto (x−x̄)(y−ȳ) es positivo → suman a la covarianza</span><br>
+   <span class="tag r">🟥 Arriba-izquierda y abajo-derecha: el producto es negativo → restan</span><br>
+   <small>Si hay más puntos (o más lejanos) en los cuadrantes verdes, la relación es positiva; si dominan los rojos, es negativa. La escala logarítmica no cambia los cálculos: r, cov y R² siempre usan los datos originales.</small></div>
+  </div>
+  <div class="cxC card"><h2>🧮 RESULTADOS (se actualizan al instante)</h2><div id="cxres"></div></div>
+  <div class="cxD">
+   <div class="card"><h2>🪜 3 · PASO A PASO CON TUS DATOS ACTUALES</h2><div id="cxsteps"></div></div>
+   <div class="card"><h2>🔎 4 · LOS 6 TERRENOS QUE MÁS PESAN EN LA COVARIANZA</h2><small>Los que están más lejos de las medias en ambos ejes aportan más (a favor o en contra). Fíjate si son terrenos gigantes: pueden dominar todo el resultado.</small><div id="cxtop" style="margin-top:8px"></div></div>
+   <div class="card"><h2>📚 GUÍA RÁPIDA</h2><div class="cxgd">
+    <div><b>Covarianza (cov)</b>Indica si X e Y se mueven juntas. Signo <b style="display:inline">+</b>: suben juntas · signo <b style="display:inline">−</b>: una sube y la otra baja · cerca de 0: no hay relación lineal. Depende de las unidades (aquí m² × USD/m² = USD), por eso su tamaño no se puede juzgar solo.</div>
+    <div><b>Pearson (r)</b>Es la covarianza dividida entre las desviaciones estándar: r = cov / (sx · sy). Siempre está entre −1 y +1. Escala orientativa de |r|: &lt;0,1 nula · 0,1–0,3 débil · 0,3–0,5 moderada · 0,5–0,7 fuerte · &gt;0,7 muy fuerte.</div>
+    <div><b>Determinación (R²)</b>Es r al cuadrado. Dice qué porcentaje de la variación del valor por m² se explica con el metraje usando una recta. El resto depende de otros factores (zona, servicios, ubicación…).</div>
+    <div><b>⚠️ Ojo</b>Correlación no es causalidad. Además Pearson es sensible a valores extremos: un solo terreno gigante puede cambiar mucho r. Prueba bajar el máximo de metraje y compara.</div>
+   </div></div>
+  </div>
+ </div>
+</div>
+<script>
+/* ===== Pestaña "Dispersión y correlación" · usa los datos R y N de la página principal ===== */
+(function(){
+const $i=id=>document.getElementById(id);
+const fm=(x,d=2)=>Number.isFinite(x)?x.toLocaleString('es-EC',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const P=R.map(r=>({x:r.m,y:r.x,z:r.p,v:r.v}));
+const lim={x:[Math.min(...P.map(p=>p.x)),Math.max(...P.map(p=>p.x))],y:[Math.min(...P.map(p=>p.y)),Math.max(...P.map(p=>p.y))]};
+const st={x:[...lim.x],y:[...lim.y]};
+const view={reg:true,quad:true,zone:false,log:false,st:null,pts:[],parish:'all',a:null,b:null};
+const COL=['#0284c7','#0c4a6e','#0d9488','#38bdf8','#1d4ed8','#06b6d4','#7dd3fc'];
+const DEC={x:0,y:2};
+let chart=null,theta0Chart=null,theta1Chart=null,mseChart=null;
+
+/* --- deslizadores en escala logarítmica --- */
+const toVal=(k,pos)=>{const[l,h]=lim[k];if(pos<=0)return l;if(pos>=1000)return h;const v=l*Math.pow(h/l,pos/1000);return k==='x'?Math.round(v):Math.round(v*100)/100};
+const toPos=(k,v)=>{const[l,h]=lim[k];if(!(v>l))return 0;if(v>=h)return 1000;return Math.round(1000*Math.log(v/l)/Math.log(h/l))};
+function sync(skip){['x','y'].forEach(k=>[0,1].forEach(j=>{const w=j?'max':'min',s=$i(k+w+'S'),n=$i(k+w+'N');
+  if(s.id!==skip)s.value=toPos(k,st[k][j]);
+  if(document.activeElement!==n)n.value=String(Number(st[k][j].toFixed(DEC[k])))}))}
+function setVal(k,j,v){if(j===0&&v>st[k][1])v=st[k][1];if(j===1&&v<st[k][0])v=st[k][0];st[k][j]=v}
+
+/* --- estadística --- */
+function calc(a){const n=a.length;if(n<2)return{n};
+  const mx=a.reduce((s,p)=>s+p.x,0)/n,my=a.reduce((s,p)=>s+p.y,0)/n;
+  let sxx=0,syy=0,sp=0;a.forEach(p=>{const dx=p.x-mx,dy=p.y-my;sxx+=dx*dx;syy+=dy*dy;sp+=dx*dy});
+  const sx=Math.sqrt(sxx/(n-1)),sy=Math.sqrt(syy/(n-1)),cov=sp/(n-1),ok=sx>0&&sy>0,r=ok?cov/(sx*sy):NaN,b=sxx>0?sp/sxx:NaN;
+  return{n,mx,my,sx,sy,sp,cov,ok,r,r2:r*r,b,a0:my-b*mx}}
+const fuerza=r=>{const a=Math.abs(r);return a<.1?'prácticamente nula':a<.3?'débil':a<.5?'moderada':a<.7?'fuerte':'muy fuerte'};
+const med=a=>{const s=[...a].sort((p,q)=>p-q),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2};
+
+/* --- renderizado de resultados --- */
+function renderRes(s,a){const el=$i('cxres');
+  if(s.n<2){el.innerHTML='<div class="lectura">⚠️ Con estos límites quedan menos de 2 terrenos. Amplía los rangos para poder calcular.</div>';return}
+  if(!s.ok){el.innerHTML=`<div class="lectura">⚠️ Todos los terrenos tienen el mismo metraje o el mismo valor por m²; no hay variación para correlacionar. Amplía los rangos.</div>`;return}
+  const r=s.r,pct=s.r2*100,sg=r>0?'positiva':'negativa';
+  const lect=Math.abs(r)<.1
+   ?'No hay una relación lineal apreciable: saber el metraje casi no ayuda a predecir el valor por m².'
+   :`Relación lineal <b>${fuerza(r)}</b> y <b>${sg}</b>: ${r>0?'a mayor metraje, el valor por m² tiende a ser mayor.':'a mayor metraje, el valor por m² tiende a ser menor (los terrenos grandes suelen venderse más baratos por m²).'}`;
+  const xs=a.map(p=>p.x),aviso=[];
+  if(s.n<10)aviso.push('⚠️ Hay pocos terrenos (n = '+s.n+'): r puede cambiar mucho con uno solo.');
+  if(Math.max(...xs)>8*med(xs))aviso.push('⚠️ Hay terrenos mucho más grandes que el resto: pueden dominar r. Prueba bajar el máximo de metraje y compara.');
+  el.innerHTML=`<div class="k">
+   <div><b>${s.n}</b><small>Terrenos (n)</small></div>
+   <div><b>${fm(s.cov,2)}</b><small>Covarianza (cov)</small></div>
+   <div><b>${fm(r,4)}</b><small>Pearson (r)</small></div>
+   <div><b>${fm(s.r2,4)}</b><small>Determinación (R²)</small></div>
+   <div><b>${fm(s.mx,1)} m²</b><small>Metraje medio (x̄)</small></div>
+   <div><b>$${fm(s.my,2)}</b><small>Valor/m² medio (ȳ)</small></div></div>
+   <h2 style="margin-top:14px">¿HACIA DÓNDE VA LA RELACIÓN? (r)</h2>
+   <div class="cxgauge"><i style="left:${(r+1)*50}%"></i><u style="left:${Math.min(88,Math.max(12,(r+1)*50))}%">r = ${fm(r,3)}</u></div>
+   <div class="cxgl"><span>−1 negativa perfecta</span><span>0 sin relación</span><span>+1 positiva perfecta</span></div>
+   <h2 style="margin-top:8px">¿CUÁNTO EXPLICA EL METRAJE? (R²)</h2>
+   <div class="bar" style="height:12px"><i style="width:${Math.max(1,pct).toFixed(1)}%"></i></div>
+   <small>El metraje explica el <b>${fm(pct,1)}%</b> de la variación del valor por m². El otro <b>${fm(100-pct,1)}%</b> depende de otros factores.</small>
+   <div class="lectura" style="margin-top:10px"><b>Lectura:</b> ${lect}${aviso.length?'<br>'+aviso.join('<br>'):''}</div>
+   <div class="lectura" style="margin-top:8px"><b>Recta de regresión:</b> <span class="cxm">valor/m² ≈ ${fm(s.a0,2)} ${s.b<0?'−':'+'} ${fm(Math.abs(s.b),5)} × metraje</span><br><small>Cada m² extra de metraje se asocia con ${s.b<0?'una baja':'un aumento'} promedio de $${fm(Math.abs(s.b),5)} en el valor por m².</small></div>
+   <h2 style="margin-top:10px">EN R SERÍA</h2>
+   <div class="cxcode">cov(metraje, valor_m2)<br>cor(metraje, valor_m2)<br>cor(metraje, valor_m2)^2</div>`}
+
+function renderSteps(s,a){const el=$i('cxsteps');
+  if(!(s.n>=2&&s.ok)){el.innerHTML='<p class="n">Necesitas al menos 2 terrenos con valores distintos para ver el cálculo.</p>';return}
+  let pos=0,neg=0;a.forEach(p=>{const t=(p.x-s.mx)*(p.y-s.my);if(t>0)pos++;else if(t<0)neg++});
+  el.innerHTML=`
+  <div class="cxs"><b>1</b><div><strong>Calcula los promedios</strong> de cada variable.<br>
+   <span class="cxm">x̄ = Σx / n = ${fm(s.mx*s.n,0)} / ${s.n} = ${fm(s.mx,2)} m²</span><br>
+   <span class="cxm">ȳ = Σy / n = ${fm(s.my*s.n,2)} / ${s.n} = $${fm(s.my,2)} por m²</span></div></div>
+  <div class="cxs"><b>2</b><div><strong>Covarianza:</strong> para cada terreno multiplica cuánto se aleja del promedio en X por cuánto se aleja en Y, suma todo y divide entre (n − 1).<br>
+   <span class="cxm">cov = Σ (xᵢ − x̄)(yᵢ − ȳ) / (n − 1)</span><br>
+   <span class="cxm">cov = ${fm(s.sp,2)} / ${s.n-1} = ${fm(s.cov,2)}</span><br>
+   <span class="${s.cov>0?'cxp':'cxn'}">Signo ${s.cov>0?'positivo → en conjunto suben juntas':'negativo → en conjunto una sube cuando la otra baja'}.</span>
+   <small> De tus ${s.n} terrenos, <b class="cxp">${pos}</b> están en cuadrantes verdes (suman) y <b class="cxn">${neg}</b> en rojos (restan); pero pesan más los que están más lejos de las medias.</small></div></div>
+  <div class="cxs"><b>3</b><div><strong>Pearson:</strong> como la covarianza depende de las unidades, se divide entre las desviaciones estándar para dejarla entre −1 y +1.<br>
+   <span class="cxm">sx = ${fm(s.sx,2)} m² · sy = $${fm(s.sy,2)}/m²</span><br>
+   <span class="cxm">r = cov / (sx · sy) = ${fm(s.cov,2)} / (${fm(s.sx,2)} × ${fm(s.sy,2)}) = ${fm(s.r,4)}</span></div></div>
+  <div class="cxs"><b>4</b><div><strong>Determinación:</strong> se eleva r al cuadrado.<br>
+   <span class="cxm">R² = r × r = ${fm(s.r,4)} × ${fm(s.r,4)} = ${fm(s.r2,4)}</span> → <b>${fm(s.r2*100,2)}%</b> de la variación explicada.</div></div>`}
+
+function renderTop(s,a){const el=$i('cxtop');
+  if(!(s.n>=2&&s.ok)){el.innerHTML='';return}
+  const rows=a.map(p=>({p,dx:p.x-s.mx,dy:p.y-s.my})).map(o=>({...o,t:o.dx*o.dy})).sort((u,w)=>Math.abs(w.t)-Math.abs(u.t)).slice(0,6);
+  el.innerHTML=`<div style="overflow-x:auto"><table><tr><th>Zona</th><th>Metraje</th><th>$/m²</th><th>x − x̄</th><th>y − ȳ</th><th>Producto</th></tr>`+
+   rows.map(o=>`<tr><td>${N[o.p.z]}</td><td>${fm(o.p.x,0)}</td><td>${fm(o.p.y,2)}</td><td>${fm(o.dx,0)}</td><td>${fm(o.dy,2)}</td><td class="${o.t>0?'cxp':'cxn'}">${o.t>0?'+':''}${fm(o.t,0)}</td></tr>`).join('')+`</table></div>`}
+
+/* --- gráfico --- */
+const quad={id:'cxq',beforeDatasetsDraw(c){const s=view.st;if(!view.quad||!s||!(s.n>1))return;
+  const{ctx,chartArea:A,scales:{x,y}}=c,px=Math.min(A.right,Math.max(A.left,x.getPixelForValue(s.mx))),py=Math.min(A.bottom,Math.max(A.top,y.getPixelForValue(s.my)));
+  ctx.save();ctx.beginPath();ctx.rect(A.left,A.top,A.right-A.left,A.bottom-A.top);ctx.clip();
+  const G='#10b98122',Rj='#ef444422';
+  ctx.fillStyle=G;ctx.fillRect(px,A.top,A.right-px,py-A.top);ctx.fillRect(A.left,py,px-A.left,A.bottom-py);
+  ctx.fillStyle=Rj;ctx.fillRect(A.left,A.top,px-A.left,py-A.top);ctx.fillRect(px,py,A.right-px,A.bottom-py);
+  ctx.setLineDash([6,4]);ctx.strokeStyle='#075985';ctx.lineWidth=1.3;
+  ctx.beginPath();ctx.moveTo(px,A.top);ctx.lineTo(px,A.bottom);ctx.moveTo(A.left,py);ctx.lineTo(A.right,py);ctx.stroke();
+  ctx.setLineDash([]);ctx.fillStyle='#075985';ctx.font='700 11px Segoe UI';
+  ctx.textAlign=px>A.right-90?'right':'left';ctx.fillText('x̄ = '+fm(s.mx,0)+' m²',px+(px>A.right-90?-5:5),A.top+13);
+  ctx.textAlign=py<A.top+30?'left':'right';ctx.fillText('ȳ = $'+fm(s.my,0),py<A.top+30?A.left+5:A.right-5,py<A.top+30?py+14:py-5);
+  ctx.restore()}};
+const mkDs=(l,g,c)=>({label:l,data:g,backgroundColor:c+'bb',borderColor:'#fff',borderWidth:1,pointRadius:5,pointHoverRadius:8});
+function lineData(s,a){const xs=a.map(p=>p.x),ys=a.map(p=>p.y),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),pad=(y1-y0)*.05,out=[],K=120;
+  for(let i=0;i<K;i++){const t=i/(K-1),xv=view.log?x0*Math.pow(x1/x0,t):x0+(x1-x0)*t,yv=s.a0+s.b*xv;
+    if(yv>=y0-pad&&yv<=y1+pad&&(!view.log||yv>0))out.push({x:xv,y:yv})}
+  return out}
+function modelLine(a){if(!a.length||!Number.isFinite(view.a)||!Number.isFinite(view.b))return [];const xs=a.map(p=>p.x),x0=Math.min(...xs),x1=Math.max(...xs),out=[];for(let i=0;i<120;i++){const x=x0+(x1-x0)*i/119,y=view.a+view.b*x;if(!view.log||y>0)out.push({x,y})}return out}
+function equationText(){const a=Number(view.a)||0,b=Number(view.b)||0;return `y = ${fm(a,3)} ${b<0?'−':'+'} ${fm(Math.abs(b),5)}x`}
+function syncModelInputs(){if(!$i('cxA'))return;$i('cxA').value=String(Number(view.a||0).toFixed(3));$i('cxB').value=String(Number(view.b||0).toFixed(5));$i('cxASlider').value=Math.max(-1000,Math.min(1000,Number(view.a||0)));$i('cxBSlider').value=Math.max(-2,Math.min(2,Number(view.b||0)));$i('cxALabel').textContent=fm(view.a,3);$i('cxBLabel').textContent=fm(view.b,5);$i('cxEquation').textContent=equationText();$i('cxModelRead').innerHTML=`El modelo estima el valor por m² mediante <b>${equationText()}</b>. Cambia θ₀ o θ₁ y observa cómo cambian la recta y las cuatro gráficas inferiores. ECM actual: <b>${fm(mse(view.pts,view.a||0,view.b||0),2)}</b>.`}
+function changeModel(which,value){if(!Number.isFinite(value))return;view[which]=value;syncModelInputs();upd(view.st,view.pts)}
+function mse(a,t0,t1){if(!a.length)return NaN;return a.reduce((sum,p)=>{const e=p.y-(t0+t1*p.x);return sum+e*e},0)/a.length}
+function makeMiniChart(id,label,labels,data,highlightIndex){const ctx=$i(id);return new Chart(ctx,{type:'line',data:{labels,datasets:[{label,data,borderColor:'#0284c7',backgroundColor:'#38bdf833',borderWidth:2,pointRadius:0,fill:true,tension:.18},{label:'Valor actual',data:data.map((v,i)=>i===highlightIndex?v:null),borderColor:'#0c4a6e',backgroundColor:'#0c4a6e',pointRadius:5,showLine:false}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:120},plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>` ECM: ${fm(c.parsed.y,2)}`}}},scales:{x:{title:{display:true,text:label},ticks:{maxTicksLimit:6}},y:{title:{display:true,text:'ECM'},beginAtZero:true}}}})}
+/* --- superficie 3D del error: ECM(θ₀, θ₁) --- */
+const surf={yaw:-.75,pitch:.62,data:null,drag:null};
+function buildSurface(s,a){
+  const ok=!!(s&&s.n>1&&s.ok),A=Number(view.a)||0,B=Number(view.b)||0;
+  const ys=a.map(p=>p.y),xs=a.map(p=>p.x),ySpan=(Math.max(...ys)-Math.min(...ys))||1,xSpan=(Math.max(...xs)-Math.min(...xs))||1;
+  const c0=ok?s.a0:A,c1=ok?s.b:B;
+  const h0=Math.max(10,ySpan*1.5,Math.abs(A-c0)*1.3),h1=Math.max(1e-5,ySpan/xSpan,Math.abs(B-c1)*1.3);
+  const n=27,Z=[];let zmax=0;
+  for(let i=0;i<n;i++){Z[i]=[];for(let j=0;j<n;j++){const z=mse(a,c0-h0+2*h0*i/(n-1),c1-h1+2*h1*j/(n-1));Z[i][j]=z;if(z>zmax)zmax=z}}
+  const K=48,cut0=[],cut1=[];
+  for(let k=0;k<K;k++){const u=k/(K-1);cut0.push(mse(a,c0-h0+2*h0*u,B));cut1.push(mse(a,A,c1-h1+2*h1*u))}
+  surf.data={n,Z,zmax:zmax||1,c0,c1,h0,h1,A,B,ok,zc:mse(a,A,B),zo:ok?mse(a,c0,c1):null,cut0,cut1};
+  drawSurface()}
+function drawSurface(){
+  const d=surf.data,cv=$i('cxSurf');if(!d||!cv)return;
+  const box=cv.parentElement,W=box.clientWidth,H=box.clientHeight;if(!W||!H)return;
+  const dpr=window.devicePixelRatio||1,pw=Math.round(W*dpr),ph=Math.round(H*dpr);
+  if(cv.width!==pw||cv.height!==ph){cv.width=pw;cv.height=ph}
+  const g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  const cy=Math.cos(surf.yaw),sy=Math.sin(surf.yaw),cp=Math.cos(surf.pitch),sp=Math.sin(surf.pitch),S=Math.min(W,H*1.2)*.22;
+  const P=(x,y,z)=>{const zc=z*1.3-.65,x1=x*cy-y*sy,y1=x*sy+y*cy;return{X:W/2+x1*S,Y:H*.56-(zc*cp+y1*sp)*S,D:y1*cp-zc*sp}};
+  const poly=(pts,fill,stroke,lw)=>{g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p.X,p.Y):g.moveTo(p.X,p.Y));g.closePath();if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=lw||1;g.stroke()}};
+  const line=(pts,col,lw,dash)=>{g.save();g.setLineDash(dash||[]);g.beginPath();pts.forEach((p,i)=>i?g.lineTo(p.X,p.Y):g.moveTo(p.X,p.Y));g.strokeStyle=col;g.lineWidth=lw;g.lineJoin='round';g.stroke();g.restore()};
+  /* piso */
+  poly([P(-1,-1,0),P(1,-1,0),P(1,1,0),P(-1,1,0)],'rgba(14,165,233,.08)','#7dd3fc',1);
+  /* superficie (algoritmo del pintor: de lo lejano a lo cercano) */
+  const n=d.n,gx=i=>-1+2*i/(n-1),F=[];
+  for(let i=0;i<n-1;i++)for(let j=0;j<n-1;j++){
+    const q=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([u,v])=>P(gx(u),gx(v),d.Z[u][v]/d.zmax));
+    const t=(d.Z[i][j]+d.Z[i+1][j]+d.Z[i+1][j+1]+d.Z[i][j+1])/4/d.zmax;
+    F.push({q,t,D:(q[0].D+q[1].D+q[2].D+q[3].D)/4})}
+  F.sort((u,w)=>w.D-u.D);
+  F.forEach(f=>poly(f.q,`hsl(200,85%,${(90-50*Math.pow(f.t,.6)).toFixed(1)}%)`,'rgba(255,255,255,.45)',.6));
+  /* cortes: son las dos curvas de arriba, vistas dentro de la superficie */
+  const x0=Math.max(-1,Math.min(1,(d.A-d.c0)/d.h0)),y0=Math.max(-1,Math.min(1,(d.B-d.c1)/d.h1)),K=d.cut0.length;
+  line(d.cut0.map((z,k)=>P(-1+2*k/(K-1),y0,z/d.zmax)),'#0c4a6e',2.6);
+  line(d.cut1.map((z,k)=>P(x0,-1+2*k/(K-1),z/d.zmax)),'#f59e0b',2.6);
+  /* tu modelo y el mejor ajuste */
+  const cur=P(x0,y0,d.zc/d.zmax),base=P(x0,y0,0);
+  line([base,cur],'#0c4a6e',1.2,[3,3]);
+  if(d.ok){const o=P(0,0,d.zo/d.zmax);g.beginPath();g.arc(o.X,o.Y,6,0,7);g.fillStyle='#10b981';g.fill();g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
+  g.beginPath();g.arc(cur.X,cur.Y,6.5,0,7);g.fillStyle='#fff';g.fill();g.strokeStyle='#0c4a6e';g.lineWidth=2.5;g.stroke();
+  /* ejes */
+  g.fillStyle='#075985';g.font='600 10.5px Segoe UI,Arial';g.textAlign='center';
+  const a0=P(0,-1.3,0),a1=P(1.3,0,0),zt=P(-1,-1,1.02),zb=P(-1,-1,0);
+  line([zb,P(-1,-1,1)],'#075985',1.4);
+  g.fillText(`θ₀ (${fm(d.c0-d.h0,0)} → ${fm(d.c0+d.h0,0)})`,a0.X,a0.Y);
+  g.fillText(`θ₁ (${fm(d.c1-d.h1,4)} → ${fm(d.c1+d.h1,4)})`,a1.X,a1.Y);
+  g.fillText('ECM',zt.X,zt.Y-4)}
+function updateModelCharts(s,a){if(!a.length)return;
+ const ys=a.map(p=>p.y),xs=a.map(p=>p.x),ySpan=Math.max(...ys)-Math.min(...ys),xSpan=Math.max(...xs)-Math.min(...xs)||1;
+ const r0=Math.max(10,ySpan*1.5,Math.abs(view.a||0)*.5),r1=Math.max(.00001,ySpan/xSpan,Math.abs(view.b||0)*1.5);
+ const n=61,vals0=[],errs0=[],vals1=[],errs1=[];
+ for(let i=0;i<n;i++){const t=i/(n-1),v0=(view.a||0)-r0+2*r0*t,v1=(view.b||0)-r1+2*r1*t;vals0.push(v0);errs0.push(mse(a,v0,view.b||0));vals1.push(v1);errs1.push(mse(a,view.a||0,v1))}
+ const current0=Math.round((view.a||0)-r0===0?30:30),current1=30;
+ const labels0=vals0.map(v=>fm(v,1)),labels1=vals1.map(v=>fm(v,5));
+ if(!theta0Chart)theta0Chart=makeMiniChart('cxTheta0','θ₀',labels0,errs0,current0);else{theta0Chart.data.labels=labels0;theta0Chart.data.datasets[0].data=errs0;theta0Chart.data.datasets[1].data=errs0.map((v,i)=>i===30?v:null);theta0Chart.update()}
+ if(!theta1Chart)theta1Chart=makeMiniChart('cxTheta1','θ₁',labels1,errs1,current1);else{theta1Chart.data.labels=labels1;theta1Chart.data.datasets[0].data=errs1;theta1Chart.data.datasets[1].data=errs1.map((v,i)=>i===30?v:null);theta1Chart.update()}
+ const ptsOrd=[...a].sort((p1,p2)=>p1.x-p2.x);
+ const pasos=Math.min(8,Math.max(2,ptsOrd.length));
+ const labelsECM=[],serieUser=[],serieOpt=[];
+ if(ptsOrd.length>=2){
+  for(let k=1;k<=pasos;k++){
+   const nSub=Math.max(2,Math.round((ptsOrd.length*k)/pasos));
+   const sub=ptsOrd.slice(0,nSub);
+   labelsECM.push(`n=${nSub}`);
+   serieUser.push(mse(sub,view.a||0,view.b||0));
+   serieOpt.push(s&&s.n>1&&s.ok?mse(sub,s.a0,s.b):null);
+  }
+ }
+ if(!mseChart)mseChart=new Chart($i('cxMSE'),{type:'line',data:{labels:labelsECM,datasets:[{label:'Mi modelo actual',data:serieUser,borderColor:'#0284c7',backgroundColor:'#0284c7',tension:.35,borderWidth:2.5,pointRadius:3.5,pointHoverRadius:5,fill:false},{label:'Regresión de datos',data:serieOpt,borderColor:'#059669',backgroundColor:'#059669',borderDash:[5,4],tension:.35,borderWidth:2,pointRadius:3,pointHoverRadius:5,fill:false}]},options:{responsive:true,maintainAspectRatio:false,animation:{duration:120},interaction:{mode:'index',intersect:false},plugins:{legend:{display:true,position:'top',labels:{boxWidth:10,font:{size:10}}},tooltip:{callbacks:{label:c=>` ${c.dataset.label}: ${fm(c.parsed.y,2)}`}}},scales:{x:{title:{display:true,text:'Muestra (n)',font:{size:10}},grid:{display:false},ticks:{font:{size:10}}},y:{beginAtZero:true,title:{display:true,text:'ECM',font:{size:10}},ticks:{font:{size:10}}}}}});
+ else{mseChart.data.labels=labelsECM;mseChart.data.datasets[0].data=serieUser;mseChart.data.datasets[1].data=serieOpt;mseChart.update()}
+ buildSurface(s,a);
+}
+function upd(s,a){if(!chart)return;const ds=[];
+  if(view.zone)N.forEach((nm,i)=>{const g=a.filter(p=>p.z===i);if(g.length)ds.push(mkDs(nm,g,COL[i%COL.length]))});
+  else ds.push(mkDs('Terrenos',a,'#0284c7'));
+  if(view.reg&&s.n>1&&s.ok)ds.push({label:'Modelo ajustable',data:modelLine(a),showLine:true,pointRadius:0,pointHoverRadius:0,borderColor:'#06b6d4',borderWidth:3,fill:false,tension:0,order:0});
+  chart.data.datasets=ds;chart.options.plugins.legend.display=view.zone;chart.update();updateModelCharts(view.st,a)}
+function build(){if(chart)chart.destroy();
+  const tk=v=>{if(view.log){const t=v/Math.pow(10,Math.floor(Math.log10(v)));if(![1,2,5].includes(Math.round(t)))return''}return v.toLocaleString('es-EC',{maximumFractionDigits:2})};
+  chart=new Chart($i('cxch'),{type:'scatter',data:{datasets:[]},plugins:[quad],options:{maintainAspectRatio:false,animation:{duration:300},
+   plugins:{legend:{display:view.zone,position:'bottom',labels:{usePointStyle:true,boxWidth:10,font:{size:11}}},
+    tooltip:{callbacks:{label:c=>c.raw.z!==undefined?`${N[c.raw.z]} · ${fm(c.raw.x,0)} m² · $${fm(c.raw.y)}/m² · terreno $${fm(c.raw.v,0)}`:`Recta: ≈ $${fm(c.raw.y)}/m²`}}},
+   scales:{x:{type:view.log?'logarithmic':'linear',title:{display:true,text:'Metraje (m²)',font:{weight:'700'}},grace:view.log?0:'5%',grid:{color:'#e0f2fe'},ticks:{callback:tk}},
+           y:{type:view.log?'logarithmic':'linear',title:{display:true,text:'Valor por m² (USD/m²)',font:{weight:'700'}},grace:view.log?0:'5%',grid:{color:'#e0f2fe'},ticks:{callback:tk}}}}});
+  upd(view.st||{n:0},view.pts)}
+
+function refresh(){
+  const base=view.parish==='all'?P:P.filter(p=>p.z===Number(view.parish));
+  const a=base.filter(p=>p.x>=st.x[0]&&p.x<=st.x[1]&&p.y>=st.y[0]&&p.y<=st.y[1]),s=calc(a);view.st=s;view.pts=a;
+  const pname=view.parish==='all'?'todas las parroquias':N[Number(view.parish)];
+  $i('cxcnt').innerHTML=a.length?`Analizando <b>${a.length}</b> de ${base.length} terrenos de <b>${pname}</b>${a.length<base.length?' · 🔎 rangos activos':''}`:`⚠️ No hay terrenos de ${pname} dentro de esos rangos.`;
+  renderRes(s,a);renderSteps(s,a);renderTop(s,a);
+  if(view.a===null||view.b===null){view.a=s.n>1&&s.ok?s.a0:0;view.b=s.n>1&&s.ok?s.b:0;syncModelInputs()}
+  upd(s,a)}
+
+/* --- eventos --- */
+['x','y'].forEach(k=>[0,1].forEach(j=>{const w=j?'max':'min';
+  $i(k+w+'S').addEventListener('input',e=>{setVal(k,j,toVal(k,+e.target.value));sync(e.target.id);refresh()});
+  $i(k+w+'N').addEventListener('change',e=>{const v=parseFloat(String(e.target.value).replace(',','.'));
+    if(Number.isFinite(v))setVal(k,j,Math.min(Math.max(v,lim[k][0]),lim[k][1]));sync();refresh()})}));
+const preset=(xmax)=>{st.x=[lim.x[0],xmax===null?lim.x[1]:xmax];st.y=[...lim.y];sync();refresh()};
+$i('cxReset').onclick=()=>preset(null);$i('cxP1').onclick=()=>preset(5000);$i('cxP2').onclick=()=>preset(1000);
+[['cxreg','reg'],['cxquad','quad'],['cxzone','zone']].forEach(([id,k])=>$i(id).addEventListener('change',e=>{view[k]=e.target.checked;upd(view.st,view.pts)}));
+$i('cxlog').addEventListener('change',e=>{view.log=e.target.checked;build()});
+$i('cxParish').addEventListener('change',e=>{view.parish=e.target.value;view.a=null;view.b=null;refresh()});
+window.setCxParish=function(i){view.parish=i===null?'all':String(i);$i('cxParish').value=view.parish;view.a=null;view.b=null;refresh()};
+['cxA','cxASlider'].forEach(id=>$i(id).addEventListener(id==='cxA'?'change':'input',e=>changeModel('a',parseFloat(String(e.target.value).replace(',','.')))));
+['cxB','cxBSlider'].forEach(id=>$i(id).addEventListener(id==='cxB'?'change':'input',e=>changeModel('b',parseFloat(String(e.target.value).replace(',','.')))));
+$i('cxFit').onclick=()=>{const s=view.st;if(s&&s.n>1&&s.ok){view.a=s.a0;view.b=s.b;syncModelInputs();upd(s,view.pts)}};
+$i('cxModelReset').onclick=()=>{view.a=0;view.b=0;syncModelInputs();upd(view.st,view.pts)};
+/* --- rotar la superficie 3D --- */
+(function(){const cv=$i('cxSurf');if(!cv)return;cv.style.touchAction='none';cv.style.cursor='grab';
+ cv.addEventListener('pointerdown',e=>{surf.drag={x:e.clientX,y:e.clientY};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});
+ cv.addEventListener('pointermove',e=>{if(!surf.drag)return;surf.yaw+=(e.clientX-surf.drag.x)*.01;surf.pitch=Math.max(.08,Math.min(1.45,surf.pitch+(e.clientY-surf.drag.y)*.008));surf.drag={x:e.clientX,y:e.clientY};drawSurface()});
+ ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{surf.drag=null;cv.style.cursor='grab'}));
+ cv.addEventListener('dblclick',()=>{surf.yaw=-.75;surf.pitch=.62;drawSurface()});
+ window.addEventListener('resize',drawSurface)})();
+
+/* --- pestañas --- */
+function abrir(on){$i('cx').classList.toggle('on',on);
+  if(on){if(!chart)build();else{chart.resize();upd(view.st,view.pts)}$i('cx').scrollTop=0}}
+window.abrirCx=abrir;
+sync();refresh();
+})();
+</script>
+<script>
+/* ===== Carátula, navegación, Prompt y Conclusiones (nuevo) · usa R, N, st, q, mean, nm de la página principal ===== */
+(function(){
+const $i=id=>document.getElementById(id);
+const nf=(x,d=2)=>Number.isFinite(x)?x.toLocaleString('es-EC',{minimumFractionDigits:d,maximumFractionDigits:d}):'—';
+const usd=(x,d=2)=>'$'+nf(x,d);
+const pc=x=>nf(x,0)+'%';
+
+/* ---------- Navegación entre carátula y pestañas ---------- */
+const PG={home:'cover',prompt:'pgPrompt',conc:'pgConc'};
+function show(v){
+  Object.values(PG).forEach(id=>$i(id).classList.toggle('on',PG[v]===id));
+  if(window.abrirCx)window.abrirCx(v==='cx');
+  document.body.classList.toggle('nav-on',v!=='home');
+  document.querySelectorAll('#cxtabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===v));
+  if(PG[v])$i(PG[v]).scrollTop=0;
+  if(v==='map'&&typeof map!=='undefined')setTimeout(()=>map.invalidateSize(),50);
+  try{history.replaceState(null,'','#'+v)}catch(e){}
+}
+document.querySelectorAll('#cxtabs button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+document.querySelectorAll('.cvc').forEach(b=>b.addEventListener('click',()=>show(b.dataset.go)));
+['cvN','cvN2'].forEach(id=>$i(id).textContent=R.length);
+
+/* ---------- Pestaña Prompt ---------- */
+const ta=$i('promptTa');ta.value=$i('promptSrc').textContent.trim();
+$i('pCount').textContent=nf(ta.value.length,0)+' caracteres · '+nf(ta.value.split(/\s+/).length,0)+' palabras';
+let tm;
+function ok(){const o=$i('pOk');o.classList.add('on');clearTimeout(tm);tm=setTimeout(()=>o.classList.remove('on'),2200)}
+$i('pCopy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(ta.value);ok()}
+  catch(e){ta.focus();ta.select();try{if(document.execCommand('copy'))ok()}catch(_){}}});
+$i('pSel').addEventListener('click',()=>{ta.focus();ta.select()});
+
+/* ---------- Conclusiones (calculadas con TODOS los terrenos, sin filtros) ---------- */
+function corr(a,b){const n=a.length;if(n<3)return NaN;const ma=mean(a),mb=mean(b);let sab=0,saa=0,sbb=0;
+  for(let i=0;i<n;i++){const da=a[i]-ma,db=b[i]-mb;sab+=da*db;saa+=da*da;sbb+=db*db}
+  return saa&&sbb?sab/Math.sqrt(saa*sbb):NaN}
+const fuerza=r=>{const a=Math.abs(r);return a<.1?'prácticamente nula':a<.3?'débil':a<.5?'moderada':a<.7?'fuerte':'muy fuerte'};
+const share=(g,k)=>g.length?100*g.filter(r=>r[k]).length/g.length:0;
+
+const Z=N.map((nm,i)=>{const g=R.filter(r=>r.p===i),s=st(g.map(r=>r.x));
+  return{i,nm,g,s,n:g.length,ps:share(g,'s'),pa:share(g,'a'),pf:share(g,'f'),pu:share(g,'u')}}).filter(z=>z.n>0);
+const ALL=st(R.map(r=>r.x));
+const mdN=nm(Z.map(z=>z.s.md)),cvN=nm(Z.map(z=>z.s.cv));
+Z.forEach((z,k)=>{z.sc=100*(.40*(1-mdN[k])+.25*z.ps/100+.20*z.pf/100+.15*(1-cvN[k]))});
+const byMd=[...Z].sort((a,b)=>a.s.md-b.s.md),cheap=byMd[0],dear=byMd[byMd.length-1];
+const bySc=[...Z].sort((a,b)=>b.sc-a.sc),top=bySc[0];
+const pool=Z.filter(z=>z.n>=5),stable=[...(pool.length?pool:Z)].sort((a,b)=>a.s.cv-b.s.cv)[0],wild=[...(pool.length?pool:Z)].sort((a,b)=>b.s.cv-a.s.cv)[0];
+
+/* barras por zona */
+function bars(items,fmt,mx,bestNm){mx=mx||Math.max(...items.map(x=>x.v))||1;
+  return items.map(x=>`<div class="cvr${x.nm===bestNm?' best':''}"><span title="${x.nm}">${x.nm}</span><div class="cvbr"><i style="width:${Math.max(2,100*x.v/mx).toFixed(1)}%"></i></div><em>${fmt(x.v)}</em></div>`).join('')}
+const card=(c,ico,t,sub,body,read)=>`<div class="cvk" style="--c:${c}"><div class="cvkh"><span class="cvko">${ico}</span><div><h3>${t}</h3><small>${sub}</small></div></div>${body}<div class="cvread"><b class="l">CONCLUSIÓN</b>${read}</div></div>`;
+const mini=a=>`<div class="cvmini">${a.map(([v,l])=>`<div><b>${v}</b><small>${l}</small></div>`).join('')}</div>`;
+
+/* comparación con / sin una característica (general y dentro de cada zona) */
+function comp(k){const a=R.filter(r=>r[k]),b=R.filter(r=>!r[k]);
+  const ma=a.length?q(a.map(r=>r.x),.5):NaN,mb=b.length?q(b.map(r=>r.x),.5):NaN;
+  let win=0,tot=0;Z.forEach(z=>{const ya=z.g.filter(r=>r[k]).map(r=>r.x),yb=z.g.filter(r=>!r[k]).map(r=>r.x);
+    if(ya.length>=3&&yb.length>=3){tot++;if(q(ya,.5)>q(yb,.5))win++}});
+  return{na:a.length,nb:b.length,ma,mb,win,tot}}
+function compText(c,si,no){
+  if(!c.na||!c.nb)return `Casi todos los terrenos están en un solo grupo, así que no se puede comparar ${si} con ${no}.`;
+  const d=(c.ma/c.mb-1)*100,ab=Math.abs(d);
+  let t=ab<5?`La mediana casi no cambia entre terrenos ${si} (${usd(c.ma)}/m²) y ${no} (${usd(c.mb)}/m²).`
+   :`Los terrenos ${si} tienen una mediana de ${usd(c.ma)}/m² frente a ${usd(c.mb)}/m² de los ${no}: ${nf(ab,0)}% ${d>0?'más':'menos'}.`;
+  if(c.tot>=2)t+=` Al comparar dentro de cada zona (para no mezclar zonas caras con baratas), los terrenos ${si} cuestan más en ${c.win} de ${c.tot} zonas${c.win===c.tot?': el efecto se repite en todas.':c.win===0?': nunca superan a los '+no+'.':'.'}`;
+  return t}
+
+/* variable A · precio */
+const ratio=dear.s.md/cheap.s.md,skew=ALL.mu>ALL.md*1.2;
+const cA=card('#0284c7','💰','Valor por m²','Mediana por zona (USD/m²)',
+  bars(byMd.map(z=>({nm:z.nm,v:z.s.md})),v=>usd(v,0),null,cheap.nm)+mini([[usd(ALL.md),'Mediana general'],[usd(ALL.mu),'Media general'],[nf(ratio,1)+'×','Más cara / más barata']]),
+  `<b>${cheap.nm}</b> es la zona más barata (mediana ${usd(cheap.s.md)}/m²) y <b>${dear.nm}</b> la más cara (${usd(dear.s.md)}/m²): el metro cuadrado cuesta ${nf(ratio,1)} veces más. ${skew?`La media (${usd(ALL.mu)}) supera claramente a la mediana (${usd(ALL.md)}), porque unos pocos terrenos muy caros la inflan; por eso para comparar zonas se usa la <b>mediana</b>.`:`La media y la mediana son parecidas, así que los precios no están muy distorsionados por casos extremos.`}`);
+
+/* variable B · dispersión */
+const byCv=[...Z].sort((a,b)=>a.s.cv-b.s.cv);
+const lvl=c=>c<50?'estables':c<100?'variables':'muy variables';
+const cB=card('#06b6d4','🧘','Dispersión y estabilidad','Coeficiente de variación (CV %) por zona',
+  bars(byCv.map(z=>({nm:z.nm,v:z.s.cv})),v=>nf(v,0)+'%',null,stable.nm)+mini([[usd(ALL.sd),'Desv. estándar'],[nf(ALL.cv,0)+'%','CV general'],[usd(ALL.iqr),'IQR general']]),
+  `<b>${stable.nm}</b> tiene los precios más parejos (CV ${nf(stable.s.cv,0)}%: ${lvl(stable.s.cv)}) y <b>${wild.nm}</b> los más dispersos (CV ${nf(wild.s.cv,0)}%: ${lvl(wild.s.cv)}). Un CV bajo significa que el precio por m² es más predecible: es menos probable pagar de más por error. En todo el conjunto el CV es ${nf(ALL.cv,0)}% y la mitad central de los terrenos cuesta entre ${usd(ALL.q1)} y ${usd(ALL.q3)} por m²${ALL.sk>1?', con una asimetría positiva (cola de terrenos caros).':'.'}`);
+
+/* variables C, D, E, F · servicios, alcantarillado, plano, urbano */
+function varCard(k,col,ico,tit,sub,pk,si,no,txt){const c=comp(k),sorted=[...Z].sort((a,b)=>b[pk]-a[pk]),g=100*R.filter(r=>r[k]).length/R.length;
+  return card(col,ico,tit,sub,bars(sorted.map(z=>({nm:z.nm,v:z[pk]})),pc,100,sorted[0].nm)+mini([[pc(g),'del total'],[isNaN(c.ma)?'—':usd(c.ma,0),'mediana '+si],[isNaN(c.mb)?'—':usd(c.mb,0),'mediana '+no]]),txt(c,g,sorted))}
+const cC=varCard('s','#0ea5e9','🚰','Servicios básicos','% de terrenos con servicios básicos','ps','con servicios','sin servicios',
+  (c,g,s)=>`El ${pc(g)} de los terrenos cuenta con servicios básicos; la mejor cobertura está en <b>${s[0].nm}</b> (${pc(s[0].ps)}) y la menor en <b>${s[s.length-1].nm}</b> (${pc(s[s.length-1].ps)}). ${compText(c,'con servicios','sin servicios')} Comprar sin servicios puede ser más barato, pero hay que sumar el costo de conectarlos.`);
+const cD=varCard('a','#2563eb','🚿','Alcantarillado','% de terrenos con alcantarillado','pa','con alcantarillado','sin alcantarillado',
+  (c,g,s)=>`El ${pc(g)} de los terrenos tiene alcantarillado; destaca <b>${s[0].nm}</b> (${pc(s[0].pa)}) y es más limitada en <b>${s[s.length-1].nm}</b> (${pc(s[s.length-1].pa)}). ${compText(c,'con alcantarillado','sin alcantarillado')} Es el servicio que menos suele estar disponible fuera del área urbana, y el más costoso de resolver después.`);
+const cE=varCard('f','#0369a1','⛰️','Terreno plano','% de terrenos con terreno plano','pf','planos','no planos',
+  (c,g,s)=>`El ${pc(g)} de los terrenos es plano; hay más terrenos planos en <b>${s[0].nm}</b> (${pc(s[0].pf)}) y menos en <b>${s[s.length-1].nm}</b> (${pc(s[s.length-1].pf)}). ${compText(c,'planos','no planos')} Un terreno plano facilita construir y reduce costos de movimiento de tierra.`);
+const cF=varCard('u','#38bdf8','🏙️','Urbano frente a rural','% de terrenos en zona urbana','pu','urbanos','rurales',
+  (c,g,s)=>`Solo el ${pc(g)} de los terrenos es urbano, concentrados en <b>${s[0].nm}</b> (${pc(s[0].pu)}). ${compText(c,'urbanos','rurales')} Ojo: como lo urbano está casi todo en una zona, esta comparación se mezcla con el efecto de la zona.`);
+
+/* variable G · metraje y correlación */
+const mx=R.map(r=>r.m),my=R.map(r=>r.x),rAll=corr(mx,my);
+const sub=R.filter(r=>r.m<=5000),rSub=corr(sub.map(r=>r.m),sub.map(r=>r.x));
+const rLog=corr(mx.map(Math.log),my.map(Math.log));
+const mxm=mean(mx),mym=mean(my),cov=sum(R.map(r=>(r.m-mxm)*(r.x-mym)))/(R.length-1);
+const rz=Z.filter(z=>z.n>=10).map(z=>({nm:z.nm,v:corr(z.g.map(r=>r.m),z.g.map(r=>r.x)),n:z.n})).filter(z=>Number.isFinite(z.v));
+const neg=rLog<-.1,pos=rLog>.1;
+const cG=card('#1d4ed8','📈','Metraje y valor por m²','Correlación de Pearson (ver pestaña 2)',
+  mini([[nf(rAll,3),'r (todos)'],[nf(rAll*rAll*100,1)+'%','R² (todos)'],[nf(rSub,3),'r (≤ 5.000 m²)'],[nf(rLog,3),'r (escala log)']])+
+  `<div class="cvr" style="grid-template-columns:1fr"><span>Covarianza: ${nf(cov,0)} (signo ${cov>0?'positivo':'negativo'})</span></div>`+
+  (rz.length?`<div style="margin-top:6px"><small>r dentro de cada zona (n ≥ 10)</small>${rz.map(z=>`<div class="cvr"><span title="${z.nm}">${z.nm}</span><div class="cvbr"><i style="width:${Math.max(2,Math.abs(z.v)*100).toFixed(0)}%${z.v<0?';background:linear-gradient(90deg,#fca5a5,#ef4444)':''}"></i></div><em>${nf(z.v,2)}</em></div>`).join('')}</div>`:''),
+  `Con todos los terrenos, la relación lineal entre metraje y valor por m² es <b>${fuerza(rAll)}</b> (r = ${nf(rAll,3)}): el metraje explica apenas el ${nf(rAll*rAll*100,1)}% de la variación del precio por m². Al quitar los terrenos gigantes (más de 5.000 m²) r pasa a ${nf(rSub,3)} (${fuerza(rSub)}), lo que muestra que unos pocos terrenos enormes pesan mucho en Pearson. En escala logarítmica, que reduce ese efecto, r es ${nf(rLog,3)} (${fuerza(rLog)}): ${neg?'los terrenos más grandes tienden a venderse más baratos por m² (descuento por volumen).':pos?'los terrenos más grandes tienden a costar más por m².':'no hay una tendencia clara entre tamaño y precio por m².'} Además, el precio depende sobre todo de <b>la zona</b>, no solo del tamaño. Recuerda: correlación no es causalidad.`);
+
+/* variable H · ranking */
+const cH=card('#0c4a6e','🏆','Ranking y puntaje','40% precio bajo · 25% servicios · 20% plano · 15% estabilidad',
+  bars(bySc.map(z=>({nm:z.nm,v:z.sc})),v=>nf(v,0),100,top.nm),
+  `Con los pesos por defecto, <b>${top.nm}</b> lidera con ${nf(top.sc,0)} puntos, seguida de <b>${bySc[1].nm}</b> (${nf(bySc[1].sc,0)}) y <b>${bySc[2]?bySc[2].nm:'—'}</b> (${bySc[2]?nf(bySc[2].sc,0):'—'}). La zona con peor puntaje es <b>${bySc[bySc.length-1].nm}</b> (${nf(bySc[bySc.length-1].sc,0)}). El ranking cambia si modificas los pesos en la pestaña 1: depende de lo que más te importe.`);
+
+/* tabla resumen */
+const tabla=`<div class="card cvtb"><h2>RESUMEN POR ZONA</h2><table><tr><th>Zona</th><th>n</th><th>Mediana $/m²</th><th>CV %</th><th>Servicios</th><th>Alcant.</th><th>Plano</th><th>Puntaje</th></tr>`+
+  bySc.map(z=>`<tr><td><b>${z.nm}</b></td><td>${z.n}</td><td>${usd(z.s.md)}</td><td>${nf(z.s.cv,0)}</td><td>${pc(z.ps)}</td><td>${pc(z.pa)}</td><td>${pc(z.pf)}</td><td><b>${nf(z.sc,0)}</b></td></tr>`).join('')+`</table></div>`;
+
+/* conclusión general */
+const bestServ=[...Z].sort((a,b)=>(b.ps+b.pa)-(a.ps+a.pa))[0];
+const cheapStable=byMd.slice(0,3).sort((a,b)=>a.s.cv-b.s.cv)[0];
+const general=`<div class="cvg"><h2>CONCLUSIÓN GENERAL</h2><h3>${top.nm} obtiene el mejor equilibrio, pero la mejor zona depende de tu prioridad</h3>
+ <p>Después de analizar ${R.length} terrenos de ${Z.length} zonas, la zona con mejor puntaje global es <b>${top.nm}</b> (${nf(top.sc,0)}/100). Ese puntaje combina precio bajo, servicios, terreno plano y estabilidad de precios; si cambias lo que te importa, el ranking cambia.</p>
+ <div class="cvgs">
+  <div><b>💰 SI QUIERES AHORRAR</b>${cheap.nm} es la más barata (${usd(cheap.s.md)}/m²); entre las tres más baratas, ${cheapStable.nm} es la de precios más parejos (CV ${nf(cheapStable.s.cv,0)}%).</div>
+  <div><b>🧘 SI QUIERES PRECIOS PREDECIBLES</b>${stable.nm} tiene la menor dispersión (CV ${nf(stable.s.cv,0)}%); en ${wild.nm} los precios varían mucho (CV ${nf(wild.s.cv,0)}%), conviene comparar terreno por terreno.</div>
+  <div><b>🚰 SI PRIORIZAS SERVICIOS</b>${bestServ.nm} reúne la mayor cobertura de servicios básicos (${pc(bestServ.ps)}) y alcantarillado (${pc(bestServ.pa)}).</div>
+  <div><b>🏙️ ZONA PREMIUM</b>${dear.nm} es la más cara (${usd(dear.s.md)}/m²): se paga por ubicación y no necesariamente por tamaño.</div>
+ </div>
+ <ul>
+  <li><b>Precio:</b> el m² varía ${nf(ratio,1)} veces entre la zona más barata y la más cara; la zona pesa más que cualquier otra variable.</li>
+  <li><b>Tamaño:</b> la relación lineal entre metraje y valor por m² es ${fuerza(rAll)} (r = ${nf(rAll,2)}) y se vuelve ${fuerza(rSub)} al quitar los terrenos gigantes.</li>
+  <li><b>Características:</b> servicios, alcantarillado y terreno plano suelen ir ligados a mayor precio, pero parte de esa diferencia viene de la zona donde están.</li>
+ </ul>
+ <p><b>Recomendación final:</b> usa el ranking para elegir las 2 o 3 zonas que mejor se ajusten a tu presupuesto y prioridades, y luego filtra terreno por terreno (precio, metraje, servicios) en la pestaña del mapa.</p>
+ <p style="font-size:12.5px;color:#bae6fd"><b>Limitaciones:</b> la cantidad de terrenos por zona es desigual (de ${Math.min(...Z.map(z=>z.n))} a ${Math.max(...Z.map(z=>z.n))}); son precios de oferta, no de ventas cerradas; los pesos del puntaje son una decisión subjetiva; y esta conclusión es estadística y orientativa: antes de comprar verifica escrituras, linderos y uso de suelo.</p></div>`;
+
+const top4=[[nf(R.length,0),'Terrenos analizados','#0284c7'],[top.nm,'Mejor puntaje ('+nf(top.sc,0)+'/100)','#0369a1'],[cheap.nm,'Más barata ('+usd(cheap.s.md,0)+'/m²)','#06b6d4'],[nf(rAll,3),'r de Pearson: metraje vs $/m²','#1d4ed8']];
+$i('concBody').innerHTML=`<div class="cvtop">${top4.map(([v,l,c])=>`<div style="--c:${c}"><b>${v}</b><small>${l}</small></div>`).join('')}</div>
+ <h2 style="margin:6px 4px 0;letter-spacing:.1em">CONCLUSIÓN POR VARIABLE</h2>
+ <div class="cvgrid">${[cA,cB,cC,cD,cE,cF,cG,cH].join('')}</div>
+ ${tabla}${general}`;
+
+/* abrir la pestaña indicada en la dirección (#map, #cx, #prompt, #conc) */
+const h=(location.hash||'').slice(1);if(['map','cx','prompt','conc'].includes(h))show(h);
+})();
+
+</script>
+</body></html>
